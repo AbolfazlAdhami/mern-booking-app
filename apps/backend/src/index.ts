@@ -1,9 +1,8 @@
-import express, { Request, Response } from "express";
+import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import cookieParser from "cookie-parser";
 import path from "path";
-import { v2 as cloudinary } from "cloudinary";
 import mongoose from "mongoose";
 
 import userRoutes from "./routes/users";
@@ -14,11 +13,6 @@ import bookingRoutes from "./routes/my-booking";
 import morgan from "morgan";
 
 const PORT = process.env.PORT || 8000;
-// cloudinary.config({
-//   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-//   api_key: process.env.CLOUDINARY_API_KEY,
-//   api_secret: process.env.CLOUDINARY_API_SECRET,
-// });
 
 mongoose.connect(process.env.MONGODB_CONNECTION_STRING as string);
 

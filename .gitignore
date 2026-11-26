@@ -1,8 +1,27 @@
+# dependencies
 node_modules
-.env
-.env.e2e
-.vscode
-dist
 
+# build output
+dist
+dist-ssr
+*.tsbuildinfo
+
+# env files
+.env
+.env.*
+!.env.example
+
+# logs
+logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode
+.idea
 .DS_Store
 **/.DS_Store
+
+# misc
+coverage
+.turbo

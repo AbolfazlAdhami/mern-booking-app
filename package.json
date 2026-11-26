@@ -1,0 +1,36 @@
+{
+  "name": "mern-booking-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MERN booking app monorepo",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,magenta \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm run dev -w @mern-booking/backend",
+    "dev:frontend": "npm run dev -w @mern-booking/frontend",
+    "build": "npm run build -w @mern-booking/backend && npm run build -w @mern-booking/frontend",
+    "start": "npm run start -w @mern-booking/backend",
+    "lint": "npm run lint -w @mern-booking/frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbolfazlAdhami/mern-booking-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AbolfazlAdhami/mern-booking-app/issues"
+  },
+  "homepage": "https://github.com/AbolfazlAdhami/mern-booking-app#readme"
+}
