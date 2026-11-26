@@ -29,8 +29,9 @@ Install every workspace's dependencies from the repository root:
 npm install
 ```
 
-Environment files live next to each app and are not committed:
+Environment files are not committed:
 
+- `.env` — MongoDB container credentials (see `.env.example`)
 - `apps/backend/.env`
 - `apps/frontend/.env`
 
@@ -42,7 +43,7 @@ Run from the repository root:
 | --- | --- |
 | `npm run dev` | Start backend and frontend together |
 | `npm run dev:backend` | Start only the API (port 8000) |
-| `npm run dev:frontend` | Start only the web app (port 5174) |
+| `npm run dev:frontend` | Start only the web app (port 3000) |
 | `npm run build` | Build backend, then frontend |
 | `npm start` | Run the built backend (serves `apps/frontend/dist`) |
 | `npm run typecheck` | Type-check every workspace |
@@ -60,10 +61,22 @@ MongoDB runs in a container defined by `docker-compose.yml`:
 npm run db:up
 ```
 
-That exposes `mongodb://127.0.0.1:27017/mern-booking`, which is what
-`apps/backend/.env` should contain. Data is persisted in the `mongo-data`
-Docker volume, so stopping the container keeps your data. Use `npm run db:reset`
-only when you want to wipe it.
+The database requires authentication. Credentials live in the root `.env`
+(`MONGO_ROOT_USERNAME` / `MONGO_ROOT_PASSWORD`), which Compose reads
+automatically. With the defaults in `.env.example`, the connection string is:
+
+```
+mongodb://abolfazl:abolfazl%21123@127.0.0.1:27017/mern-booking?authSource=admin
+```
+
+That is exactly what `apps/backend/.env` contains. The password is URL-encoded
+(`!` → `%21`) and `authSource=admin` is required because the user is created in
+the `admin` database. Data is persisted in the `mongo-data` Docker volume, so
+stopping the container keeps your data.
+
+The root user is only created when the volume is empty. If you change the
+credentials later, recreate the volume with `npm run db:reset` and run
+`npm run db:seed` again.
 
 Start Docker Desktop (or another Docker daemon) before running these commands.
 

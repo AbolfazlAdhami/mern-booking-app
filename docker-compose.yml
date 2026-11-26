@@ -7,11 +7,19 @@ services:
     ports:
       - "127.0.0.1:27017:27017"
     environment:
+      # Credentials come from the root .env (see .env.example). The defaults keep
+      # local development working when that file is missing.
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-abolfazl}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-abolfazl!123}
       MONGO_INITDB_DATABASE: mern-booking
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --username \"$$MONGO_INITDB_ROOT_USERNAME\" --password \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'db.adminCommand({ ping: 1 }).ok' | grep 1",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
