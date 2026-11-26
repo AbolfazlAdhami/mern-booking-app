@@ -67,6 +67,32 @@ only when you want to wipe it.
 
 Start Docker Desktop (or another Docker daemon) before running these commands.
 
+## Seed data
+
+`data/test-users.json` and `data/test-hotels.json` hold demo accounts and
+hotels. Seed them into the running database with:
+
+```bash
+npm run db:seed
+```
+
+The script is idempotent: users are matched by email, hotels by owner + name,
+and re-running it updates the demo records instead of duplicating them. It also
+copies the photos from `data/hotel_images/` into `apps/backend/uploads/images/seed/`
+so the hotels render with local images. Only `data/hotel_images/` is committed;
+the copies under `uploads/` are gitignored.
+
+Demo accounts (all use the same password):
+
+| Email | Name |
+| --- | --- |
+| `demo@booking.dev` | Demo Host |
+| `sara@booking.dev` | Sara Ahmadi |
+| `alex@booking.dev` | Alex Carter |
+| `mina@booking.dev` | Mina Lee |
+
+Password: `Password123!`
+
 ## File uploads
 
 Hotel images and videos are stored on local disk under `apps/backend/uploads/`

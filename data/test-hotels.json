@@ -1,0 +1,213 @@
+[
+  {
+    "userId": "6554f2ecd4f07417501dcbf1",
+    "name": "Dublin Getaways",
+    "city": "Dublin",
+    "country": "Ireland",
+    "description": "A cozy city stay minutes from Temple Bar and St. Patrick's Cathedral. Family rooms, an airport shuttle, and a spa make it an easy base for exploring Dublin.",
+    "type": "Hotel",
+    "adultCount": 2,
+    "childCount": 3,
+    "facilities": [
+      "Airport Shuttle",
+      "Family Rooms",
+      "Non-Smoking Rooms",
+      "Spa"
+    ],
+    "pricePerNight": 119,
+    "starRating": 2,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-fazyl-nalgiev-1230771.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-vecislavas-popa-1743229.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-04T09:15:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf2",
+    "name": "Alpine Retreat",
+    "city": "Zermatt",
+    "country": "Switzerland",
+    "description": "Wake up to Matterhorn views, then unwind in the spa after a day on the slopes. A quiet resort with a restaurant, bar, and free parking.",
+    "type": "Resort",
+    "adultCount": 2,
+    "childCount": 1,
+    "facilities": [
+      "WiFi",
+      "Parking",
+      "Spa",
+      "Restaurant",
+      "Bar"
+    ],
+    "pricePerNight": 240,
+    "starRating": 5,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-stein-egil-liland-3081485.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-andrea-davis-14369630.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-18T16:40:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf3",
+    "name": "Seaside Escape",
+    "city": "Santorini",
+    "country": "Greece",
+    "description": "A whitewashed villa above the caldera with a private pool and sunset views. Breakfast is served on the terrace every morning.",
+    "type": "Villa",
+    "adultCount": 4,
+    "childCount": 2,
+    "facilities": [
+      "Pool",
+      "WiFi",
+      "Restaurant",
+      "Bar",
+      "Airport Shuttle"
+    ],
+    "pricePerNight": 310,
+    "starRating": 5,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-thorsten-technoman-338504.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-kristina-snowasp-9956592.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-22T11:05:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf4",
+    "name": "Desert Oasis",
+    "city": "Marrakech",
+    "country": "Morocco",
+    "description": "A palm-lined resort on the edge of the medina. Cool off in the pool, then book a hammam in the on-site spa.",
+    "type": "Resort",
+    "adultCount": 2,
+    "childCount": 2,
+    "facilities": [
+      "Pool",
+      "Spa",
+      "WiFi",
+      "Parking"
+    ],
+    "pricePerNight": 180,
+    "starRating": 4,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-pixabay-258154.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-pixabay-261101.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-10T08:30:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf1",
+    "name": "Urban Loft",
+    "city": "Berlin",
+    "country": "Germany",
+    "description": "A bright loft in Mitte with fast WiFi and a small gym, two stops from Alexanderplatz. Ideal for a short city break.",
+    "type": "Apartment",
+    "adultCount": 2,
+    "childCount": 0,
+    "facilities": [
+      "WiFi",
+      "Non-Smoking Rooms",
+      "Fitness Center"
+    ],
+    "pricePerNight": 95,
+    "starRating": 3,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-andrea-davis-11535806.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-jimmy-chan-1458457.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-24T18:20:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf2",
+    "name": "Lakeside Lodge",
+    "city": "Lake Bled",
+    "country": "Slovenia",
+    "description": "A timber cabin a short walk from the lake. Family rooms, free parking, and a wood stove for cold evenings.",
+    "type": "Cabin",
+    "adultCount": 3,
+    "childCount": 2,
+    "facilities": [
+      "Parking",
+      "Family Rooms",
+      "WiFi",
+      "Non-Smoking Rooms"
+    ],
+    "pricePerNight": 150,
+    "starRating": 4,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-евгений-шухман-9879606.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-pixabay-460537.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-15T13:10:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf3",
+    "name": "Garden Boutique",
+    "city": "Kyoto",
+    "country": "Japan",
+    "description": "A small boutique hotel with a moss garden and a kaiseki restaurant. Rooms open onto the courtyard.",
+    "type": "Boutique Hotel",
+    "adultCount": 2,
+    "childCount": 1,
+    "facilities": [
+      "Spa",
+      "Restaurant",
+      "WiFi"
+    ],
+    "pricePerNight": 210,
+    "starRating": 5,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-pixabay-460537.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-andrea-davis-14369630.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-20T07:45:00.000Z",
+    "bookings": []
+  },
+  {
+    "userId": "6554f2ecd4f07417501dcbf4",
+    "name": "City Central",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "description": "A simple guesthouse in Baixa, a few minutes from the river. A 24-hour desk and non-smoking rooms keep arrivals easy.",
+    "type": "Guesthouse",
+    "adultCount": 2,
+    "childCount": 0,
+    "facilities": [
+      "WiFi",
+      "24-Hour Front Desk",
+      "Non-Smoking Rooms"
+    ],
+    "pricePerNight": 88,
+    "starRating": 3,
+    "imageUrls": [
+      "http://localhost:8000/uploads/images/seed/pexels-salma-smida-1375383.jpg",
+      "http://localhost:8000/uploads/images/seed/pexels-jakub-zerdzicki-18509443.jpg"
+    ],
+    "videoUrls": [],
+    "lastUpdated": "2026-11-08T10:00:00.000Z",
+    "bookings": [
+      {
+        "userId": "6554f2ecd4f07417501dcbf2",
+        "firstName": "Sara",
+        "lastName": "Ahmadi",
+        "email": "sara@booking.dev",
+        "adultCount": 2,
+        "childCount": 0,
+        "checkIn": "2026-12-20T00:00:00.000Z",
+        "checkOut": "2026-12-23T00:00:00.000Z",
+        "totalCount": 2
+      }
+    ]
+  }
+]

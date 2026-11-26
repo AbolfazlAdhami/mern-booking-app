@@ -1,10 +1,30 @@
-{
-  "_id": {
-    "$oid": "6554f2ecd4f07417501dcbf1"
+[
+  {
+    "_id": "6554f2ecd4f07417501dcbf1",
+    "email": "demo@booking.dev",
+    "password": "$2b$08$enIOKliA9BGhlTPe2YZQEe/NXOM.6JfAWGt/RkC1PdDbyoK/Hvz7u",
+    "firstName": "Demo",
+    "lastName": "Host"
   },
-  "email": "1@1.com",
-  "password": "$2a$08$034zqQ5mL/zho/IJLUtbt.TUtBgRaaBj.yg85T40EdYhfGOQelaQa",
-  "firstName": "e2e_test_firstName",
-  "lastName": "e2e_test_lastName",
-  "__v": 0
-}
+  {
+    "_id": "6554f2ecd4f07417501dcbf2",
+    "email": "sara@booking.dev",
+    "password": "$2b$08$1tAld8uL74Sv9VmYplPwfuZ22KYeSUweL24Ixvg2kMwPpOkQufQDu",
+    "firstName": "Sara",
+    "lastName": "Ahmadi"
+  },
+  {
+    "_id": "6554f2ecd4f07417501dcbf3",
+    "email": "alex@booking.dev",
+    "password": "$2b$08$06NHIB9lrlJMpqs1OPhw/eWiygMliP1bkZmPn8JCXCWtNx5v8qmuq",
+    "firstName": "Alex",
+    "lastName": "Carter"
+  },
+  {
+    "_id": "6554f2ecd4f07417501dcbf4",
+    "email": "mina@booking.dev",
+    "password": "$2b$08$l7p8kdJidHJb8maAxYxhm.HlIQdAGlTuIoUE/04rs7tn7t6AqgrLm",
+    "firstName": "Mina",
+    "lastName": "Lee"
+  }
+]
