@@ -1,0 +1,21 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: mern-booking-mongo
+    restart: unless-stopped
+    # Bind to localhost only: the database is not reachable from your network.
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: mern-booking
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  mongo-data:

@@ -46,6 +46,45 @@ Run from the repository root:
 | `npm start` | Run the built backend (serves `apps/frontend/dist`) |
 | `npm run typecheck` | Type-check every workspace |
 | `npm run lint` | Lint the frontend |
+| `npm run db:up` | Start MongoDB in Docker |
+| `npm run db:down` | Stop MongoDB |
+| `npm run db:logs` | Follow MongoDB logs |
+| `npm run db:reset` | Delete the database volume and start fresh |
+
+## Database (Docker)
+
+MongoDB runs in a container defined by `docker-compose.yml`:
+
+```bash
+npm run db:up
+```
+
+That exposes `mongodb://127.0.0.1:27017/mern-booking`, which is what
+`apps/backend/.env` should contain. Data is persisted in the `mongo-data`
+Docker volume, so stopping the container keeps your data. Use `npm run db:reset`
+only when you want to wipe it.
+
+Start Docker Desktop (or another Docker daemon) before running these commands.
+
+## File uploads
+
+Hotel images and videos are stored on local disk under `apps/backend/uploads/`
+(gitignored) and served by Express at `/uploads/...`.
+
+`POST /api/my-hotels` and `PUT /api/my-hotels/:hotelId` are `multipart/form-data`
+and accept:
+
+| Field | Max files | Limits |
+| --- | --- | --- |
+| `imageFiles` | 6 | JPEG, PNG, WebP, GIF, AVIF · 5 MB each |
+| `videoFiles` | 3 | MP4, WebM, MOV, OGG · 50 MB each |
+
+The saved URLs are returned in `imageUrls` and `videoUrls`. URLs use
+`PUBLIC_BASE_URL` (default `http://localhost:8000`), so set it when deploying.
+
+Multipart fields arrive as strings. `facilities` can be sent as a JSON array
+string (`'["WiFi","Pool"]'`) or a comma-separated list, and numeric fields are
+coerced automatically.
 
 ## Workspaces
 

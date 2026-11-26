@@ -22,6 +22,9 @@ npm-debug.log*
 .DS_Store
 **/.DS_Store
 
+# uploaded media
+apps/backend/uploads
+
 # misc
 coverage
 .turbo

@@ -14,7 +14,11 @@
     "build": "npm run build -w @mern-booking/backend && npm run build -w @mern-booking/frontend",
     "start": "npm run start -w @mern-booking/backend",
     "lint": "npm run lint -w @mern-booking/frontend",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:up": "docker compose up -d mongo",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f mongo",
+    "db:reset": "docker compose down -v && docker compose up -d mongo"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

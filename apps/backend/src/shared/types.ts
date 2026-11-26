@@ -20,6 +20,7 @@ export type HotelType = {
   pricePerNight: number;
   starRating: number;
   imageUrls: string[];
+  videoUrls: string[];
   lastUpdated: Date;
   bookings: BookingType[];
 };

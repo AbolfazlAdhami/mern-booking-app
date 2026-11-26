@@ -24,6 +24,7 @@ const hotelSchema = new mongoose.Schema<HotelType>({
   pricePerNight: { type: Number, required: true },
   starRating: { type: Number, required: true },
   imageUrls: [{ type: String, required: true }],
+  videoUrls: { type: [String], default: [] },
   lastUpdated: { type: Date, required: true },
   bookings: [bookingSchema],
 });
