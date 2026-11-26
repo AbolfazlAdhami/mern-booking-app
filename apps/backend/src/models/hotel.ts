@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
-import { BookingType, HotelType } from "../shared/types";
+import { BookingType, HotelType } from "@mern-booking/shared";
 
 const bookingSchema = new mongoose.Schema<BookingType>({
+  userId: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
   email: { type: String, required: true },
@@ -16,6 +17,7 @@ const hotelSchema = new mongoose.Schema<HotelType>({
   userId: { type: String, required: true },
   name: { type: String, required: true },
   city: { type: String, required: true },
+  country: { type: String, required: true },
   description: { type: String, required: true },
   type: { type: String, required: true },
   adultCount: { type: Number, required: true },

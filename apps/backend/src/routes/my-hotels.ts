@@ -2,7 +2,7 @@ import express, { NextFunction, Request, Response } from "express";
 import { validationResult } from "express-validator";
 import Hotel from "../models/hotel";
 import verifyToken from "../middleware/auth";
-import { HotelType } from "../shared/types";
+import { createHotelValidation, HotelType } from "@mern-booking/shared";
 import {
   allFiles,
   filesFor,
@@ -10,8 +10,7 @@ import {
   removeFiles,
   toPublicUrls,
   validateImageSizes,
-} from "../shared/uploader";
-import { createHotelValidation } from "../shared/validation";
+} from "../lib/uploader";
 
 const router = express.Router();
 
@@ -63,7 +62,7 @@ router.post(
       const hotel = new Hotel(newHotel);
       await hotel.save();
 
-      return res.status(201).send(newHotel);
+      return res.status(201).json(hotel);
     } catch (error) {
       console.error(error);
       removeFiles(allFiles(req));

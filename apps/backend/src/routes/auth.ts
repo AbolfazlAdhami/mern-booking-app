@@ -4,7 +4,7 @@ import User from "../models/user";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import verifyToken from "../middleware/auth";
-import { loginValidation } from "../shared/validation";
+import { loginValidation } from "@mern-booking/shared";
 
 const router = express.Router();
 

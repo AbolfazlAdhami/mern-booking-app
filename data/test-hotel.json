@@ -31,6 +31,7 @@
     "http://res.cloudinary.com/dr55yjjx4/image/upload/v1701185322/vd9oude4cwkti7s9yp0y.jpg",
     "http://res.cloudinary.com/dr55yjjx4/image/upload/v1701185322/twxkbjmcoy4gzmtwc4li.jpg"
   ],
+  "videoUrls": [],
   "lastUpdated": {
     "$date": {
       "$numberLong": "1701185323228"

@@ -3,7 +3,7 @@ import User from "../models/user";
 import jwt from "jsonwebtoken";
 import { validationResult } from "express-validator";
 import verifyToken from "../middleware/auth";
-import { registerValidation } from "../shared/validation";
+import { registerValidation } from "@mern-booking/shared";
 
 const router = express.Router();
 

@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import verifyToken from "../middleware/auth";
 import Hotel from "../models/hotel";
-import { HotelType } from "../shared/types";
+import { HotelType } from "@mern-booking/shared";
 
 const router = express.Router();
 
@@ -9,7 +9,7 @@ const router = express.Router();
 router.get("/", verifyToken, async (req: Request, res: Response) => {
   try {
     const hotels = await Hotel.find({
-      booking: { $elemMatch: { userId: req.userId } },
+      bookings: { $elemMatch: { userId: req.userId } },
     });
 
     const result = hotels.map((hotel) => {
@@ -25,7 +25,7 @@ router.get("/", verifyToken, async (req: Request, res: Response) => {
     return res.status(200).json(result);
   } catch (error) {
     console.error(error);
-        return res.status(500).json({ message: "Somethings went wrong!" });
+    return res.status(500).json({ message: "Something went wrong!" });
 
   }
 });

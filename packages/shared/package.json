@@ -1,0 +1,22 @@
+{
+  "name": "@mern-booking/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Domain types, validation, and helpers shared by the backend and frontend",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "express-validator": "^7.3.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

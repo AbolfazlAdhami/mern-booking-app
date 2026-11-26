@@ -8,12 +8,15 @@
     "packages/*"
   ],
   "scripts": {
+    "predev": "npm run build -w @mern-booking/shared",
     "dev": "concurrently -n backend,frontend -c blue,magenta \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "predev:backend": "npm run build -w @mern-booking/shared",
     "dev:backend": "npm run dev -w @mern-booking/backend",
     "dev:frontend": "npm run dev -w @mern-booking/frontend",
-    "build": "npm run build -w @mern-booking/backend && npm run build -w @mern-booking/frontend",
+    "build": "npm run build -w @mern-booking/shared && npm run build -w @mern-booking/backend && npm run build -w @mern-booking/frontend",
     "start": "npm run start -w @mern-booking/backend",
     "lint": "npm run lint -w @mern-booking/frontend",
+    "pretypecheck": "npm run build -w @mern-booking/shared",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "db:up": "docker compose up -d mongo",
     "db:down": "docker compose down",

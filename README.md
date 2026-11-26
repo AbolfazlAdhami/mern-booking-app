@@ -9,7 +9,8 @@ MERN booking application organized as an npm workspaces monorepo.
 ├── apps/
 │   ├── backend/     # Express + TypeScript + MongoDB API
 │   └── frontend/    # Vite + React + TypeScript SPA
-├── packages/        # shared packages (add as needed)
+├── packages/
+│   └── shared/      # @mern-booking/shared: types, validation, search utils
 ├── data/            # seed data
 └── package.json     # workspace root
 ```
@@ -92,6 +93,7 @@ Each app is a workspace with its own `package.json`:
 
 - `@mern-booking/backend`
 - `@mern-booking/frontend`
+- `@mern-booking/shared`
 
 Target a single workspace directly with npm:
 
@@ -99,4 +101,22 @@ Target a single workspace directly with npm:
 npm run <script> -w @mern-booking/backend
 ```
 
-Shared code can be added under `packages/` and imported by both apps via its package name.
+## Shared package
+
+`packages/shared` owns the domain types, `express-validator` rules, and search
+query builder used by both apps:
+
+```ts
+import { createHotelValidation, constructSearchQuery } from "@mern-booking/shared";
+import type { HotelType } from "@mern-booking/shared";
+```
+
+It compiles to `dist/`, so build it once after cloning or when its source changes:
+
+```bash
+npm run build -w @mern-booking/shared
+```
+
+`npm run dev`, `npm run dev:backend`, `npm run build`, and `npm run typecheck`
+already build it first, so in practice you only need the command above after
+pulling changes.

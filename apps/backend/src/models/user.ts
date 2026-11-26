@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { UserType } from "../shared/types";
+import { UserType } from "@mern-booking/shared";
 
 const userSchema = new mongoose.Schema<UserType>({
   email: { type: String, required: true },
