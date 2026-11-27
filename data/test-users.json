@@ -4,27 +4,31 @@
     "email": "demo@booking.dev",
     "password": "$2b$08$enIOKliA9BGhlTPe2YZQEe/NXOM.6JfAWGt/RkC1PdDbyoK/Hvz7u",
     "firstName": "Demo",
-    "lastName": "Host"
+    "lastName": "Host",
+    "role": "admin"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf2",
     "email": "sara@booking.dev",
     "password": "$2b$08$1tAld8uL74Sv9VmYplPwfuZ22KYeSUweL24Ixvg2kMwPpOkQufQDu",
     "firstName": "Sara",
-    "lastName": "Ahmadi"
+    "lastName": "Ahmadi",
+    "role": "user"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf3",
     "email": "alex@booking.dev",
     "password": "$2b$08$06NHIB9lrlJMpqs1OPhw/eWiygMliP1bkZmPn8JCXCWtNx5v8qmuq",
     "firstName": "Alex",
-    "lastName": "Carter"
+    "lastName": "Carter",
+    "role": "user"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf4",
     "email": "mina@booking.dev",
     "password": "$2b$08$l7p8kdJidHJb8maAxYxhm.HlIQdAGlTuIoUE/04rs7tn7t6AqgrLm",
     "firstName": "Mina",
-    "lastName": "Lee"
+    "lastName": "Lee",
+    "role": "user"
   }
 ]

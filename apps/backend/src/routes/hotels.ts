@@ -2,14 +2,14 @@ import express, { Request, Response } from "express";
 import { param, validationResult } from "express-validator";
 import Hotel from "../models/hotel";
 import { constructSearchQuery } from "@mern-booking/shared";
-import type { HotelSearchQuery, HotelSearchResponse } from "@mern-booking/shared";
-import verifyToken from "../middleware/auth";
+import type { HotelSearchQuery, HotelSearchResponse, HotelType } from "@mern-booking/shared";
+import { verifyToken } from "../middleware/auth";
 
 const router = express.Router();
 
 router.get("/", async (_req: Request, res: Response) => {
   try {
-    const hotels = await Hotel.find().sort("-lastUpdated");
+    const hotels = (await Hotel.find({ status: "approved" }).sort("-lastUpdated")) as unknown as HotelType[];
     return res.json({ data: hotels, metadata: { total: hotels.length } });
   } catch (error) {
     console.error("errors", error);
@@ -38,8 +38,9 @@ router.get("/search", async (req: Request, res: Response) => {
     const pageSize = 5;
     const pageNumber = Math.max(1, Number(req.query.page) || 1);
     const skip = (pageNumber - 1) * pageSize;
-    const hotels = await Hotel.find(query).sort(sortOptions).skip(skip).limit(pageSize);
-    const total = await Hotel.countDocuments(query);
+    const approvedQuery = { ...query, status: "approved" } as Record<string, unknown>;
+    const hotels = (await Hotel.find(approvedQuery).sort(sortOptions).skip(skip).limit(pageSize)) as unknown as HotelType[];
+    const total = await Hotel.countDocuments(approvedQuery as never);
 
     const response: HotelSearchResponse = {
       data: hotels,
@@ -71,7 +72,37 @@ router.get("/:id", [param("id").notEmpty().withMessage("Hotel ID is Required")],
   }
 });
 
-router.post("/:hotelId/bookings", verifyToken, async (_req: Request, _res: Response) => {});
+router.post("/:hotelId/bookings", verifyToken, async (req: Request, res: Response) => {
+  try {
+    const hotel = await Hotel.findById(req.params.hotelId);
+    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
+    if (hotel.status !== "approved") {
+      return res.status(400).json({ message: "Hotel is not available for booking" });
+    }
+
+    const { firstName, lastName, email, adultCount, childCount, checkIn, checkOut, totalCount } = req.body;
+    const booking = {
+      userId: req.userId,
+      firstName,
+      lastName,
+      email,
+      adultCount: Number(adultCount),
+      childCount: Number(childCount),
+      checkIn: new Date(checkIn),
+      checkOut: new Date(checkOut),
+      totalCount: Number(totalCount),
+      status: "pending",
+    };
+
+    hotel.bookings.push(booking as never);
+    await hotel.save();
+    const saved = hotel.bookings[hotel.bookings.length - 1];
+    return res.status(201).json(saved);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+});
 
 router.post("/:hotelId/bookings/payment-intent", verifyToken, async (_req: Request, _res: Response) => {});
 

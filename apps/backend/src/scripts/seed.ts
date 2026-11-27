@@ -81,8 +81,10 @@ async function main() {
           ...fields,
           imageUrls: imageUrls.map(withPublicBaseUrl),
           videoUrls: videoUrls.map(withPublicBaseUrl),
+          status: "approved",
           bookings: bookings.map((booking) => ({
             ...booking,
+            status: booking.status || "pending",
             checkIn: new Date(booking.checkIn),
             checkOut: new Date(booking.checkOut),
           })),

@@ -22,7 +22,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-04T09:15:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf2",
@@ -48,7 +49,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-18T16:40:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf3",
@@ -74,7 +76,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-22T11:05:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf4",
@@ -99,7 +102,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-10T08:30:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf1",
@@ -123,7 +127,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-24T18:20:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf2",
@@ -148,7 +153,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-15T13:10:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf3",
@@ -172,7 +178,8 @@
     ],
     "videoUrls": [],
     "lastUpdated": "2026-11-20T07:45:00.000Z",
-    "bookings": []
+    "bookings": [],
+    "status": "approved"
   },
   {
     "userId": "6554f2ecd4f07417501dcbf4",
@@ -208,6 +215,7 @@
         "checkOut": "2026-12-23T00:00:00.000Z",
         "totalCount": 2
       }
-    ]
+    ],
+    "status": "approved"
   }
 ]

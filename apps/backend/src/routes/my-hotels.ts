@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import { validationResult } from "express-validator";
 import Hotel from "../models/hotel";
-import verifyToken from "../middleware/auth";
+import { verifyToken } from "../middleware/auth";
 import { createHotelValidation, HotelType } from "@mern-booking/shared";
 import {
   allFiles,

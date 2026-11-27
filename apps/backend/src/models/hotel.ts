@@ -11,6 +11,8 @@ const bookingSchema = new mongoose.Schema<BookingType>({
   checkIn: { type: Date, required: true },
   checkOut: { type: Date, required: true },
   totalCount: { type: Number, required: true },
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", required: true },
+  rejectionReason: { type: String },
 });
 
 const hotelSchema = new mongoose.Schema<HotelType>({
@@ -27,6 +29,8 @@ const hotelSchema = new mongoose.Schema<HotelType>({
   starRating: { type: Number, required: true },
   imageUrls: [{ type: String, required: true }],
   videoUrls: { type: [String], default: [] },
+  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", required: true },
+  rejectionReason: { type: String },
   lastUpdated: { type: Date, required: true },
   bookings: [bookingSchema],
 });

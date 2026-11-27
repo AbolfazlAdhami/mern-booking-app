@@ -6,6 +6,8 @@ import { useAppContext } from "@/contexts/AppContext";
 import Home from "pages/Home";
 import Register from "pages/Register";
 import SignIn from "pages/SignIn";
+import Admin from "pages/Admin";
+import AdminGuard from "components/AdminGuard";
 
 
 
@@ -24,6 +26,7 @@ function App() {
         />
         <Route path="/register" element={<Register />} />
         <Route path="/sign-in" element={<SignIn />} />
+        <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
         {isLoggedIn && <></>}
         <Route path="*" element={<Navigate to={"/"} />} />
       </Routes>

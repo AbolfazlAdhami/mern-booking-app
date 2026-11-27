@@ -3,7 +3,7 @@ import { validationResult } from "express-validator";
 import User from "../models/user";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import verifyToken from "../middleware/auth";
+import { verifyToken } from "../middleware/auth";
 import { loginValidation } from "@mern-booking/shared";
 
 const router = express.Router();
@@ -24,6 +24,7 @@ router.post("/login", loginValidation, async (req: Request, res: Response) => {
     const token = jwt.sign(
       {
         userId: user.id,
+        role: user.role,
       },
       process.env.JWT_SECRET_KEY as string,
       {

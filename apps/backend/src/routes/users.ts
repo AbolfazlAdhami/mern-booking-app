@@ -2,7 +2,7 @@ import express, { Request, Response } from "express";
 import User from "../models/user";
 import jwt from "jsonwebtoken";
 import { validationResult } from "express-validator";
-import verifyToken from "../middleware/auth";
+import { verifyToken } from "../middleware/auth";
 import { registerValidation } from "@mern-booking/shared";
 
 const router = express.Router();
@@ -33,7 +33,7 @@ router.post("/register", registerValidation, async (req: Request, res: Response)
     user = new User(req.body);
     await user.save();
 
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET_KEY as string, {
+    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET_KEY as string, {
       expiresIn: "1d",
     });
 

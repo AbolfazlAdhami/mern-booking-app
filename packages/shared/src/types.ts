@@ -1,10 +1,15 @@
+export type UserRole = "user" | "admin";
+
 export type UserType = {
   _id: string;
   email: string;
   password: string;
   firstName: string;
   lastName: string;
+  role: UserRole;
 };
+
+export type HotelStatus = "pending" | "approved" | "rejected";
 
 export type HotelType = {
   _id: string;
@@ -21,9 +26,13 @@ export type HotelType = {
   starRating: number;
   imageUrls: string[];
   videoUrls: string[];
+  status: HotelStatus;
+  rejectionReason?: string;
   lastUpdated: Date;
   bookings: BookingType[];
 };
+
+export type BookingStatus = "pending" | "approved" | "rejected";
 
 export type BookingType = {
   _id: string;
@@ -36,6 +45,8 @@ export type BookingType = {
   checkIn: Date;
   checkOut: Date;
   totalCount: number;
+  status: BookingStatus;
+  rejectionReason?: string;
 };
 
 export type HotelSearchResponse = {
@@ -51,6 +62,27 @@ export type PaymentIntentResponse = {
   paymentIntentId: string;
   clientSecret: string;
   totalCost: number;
+};
+
+export type AuditLogType = {
+  _id: string;
+  actorId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details?: string;
+  createdAt: Date;
+};
+
+export type AccessLogType = {
+  _id: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  userId?: string;
+  ip?: string;
+  durationMs?: number;
+  createdAt: Date;
 };
 
 export type SearchParams = {

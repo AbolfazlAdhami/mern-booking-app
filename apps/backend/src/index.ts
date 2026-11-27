@@ -10,6 +10,8 @@ import authRoutes from "./routes/auth";
 import hotelsRoutes from "./routes/hotels";
 import myHotelsRoutes from "./routes/my-hotels";
 import bookingRoutes from "./routes/my-booking";
+import adminRoutes from "./routes/admin";
+import { AccessLog } from "./models/log";
 import morgan from "morgan";
 
 const PORT = process.env.PORT || 8000;
@@ -32,11 +34,29 @@ app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 // Uploaded images and videos (apps/backend/uploads), in dev and after build.
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
+// Access log: record every request after it finishes.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const startedAt = Date.now();
+  res.on("finish", () => {
+    AccessLog.create({
+      method: req.method,
+      path: req.originalUrl,
+      statusCode: res.statusCode,
+      userId: req.userId,
+      ip: req.ip,
+      durationMs: Date.now() - startedAt,
+      createdAt: new Date(),
+    }).catch(() => undefined);
+  });
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/hotels", hotelsRoutes);
 app.use("/api/my-hotels", myHotelsRoutes);
 app.use("/api/my-bookings", bookingRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Keep upload errors (wrong type, too large, too many files) as JSON responses.
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {

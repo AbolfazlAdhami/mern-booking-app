@@ -72,6 +72,25 @@ export const fetchHotels = async (): Promise<{ data: HotelType[]; metadata: unkn
   return data;
 };
 
+// Admin
+export const fetchAdminUsers = async () => (await axiosInstance.get("/api/admin/users")).data;
+export const updateAdminUserRole = async (userId: string, role: string) =>
+  (await axiosInstance.patch(`/api/admin/users/${userId}/role`, { role })).data;
+export const deleteAdminUser = async (userId: string) => (await axiosInstance.delete(`/api/admin/users/${userId}`)).data;
+export const fetchAdminHotels = async (status?: string) =>
+  (await axiosInstance.get("/api/admin/hotels", { params: status ? { status } : {} })).data;
+export const approveAdminHotel = async (id: string) => (await axiosInstance.patch(`/api/admin/hotels/${id}/approve`)).data;
+export const rejectAdminHotel = async (id: string, reason?: string) =>
+  (await axiosInstance.patch(`/api/admin/hotels/${id}/reject`, { reason })).data;
+export const fetchAdminBookings = async (status?: string) =>
+  (await axiosInstance.get("/api/admin/bookings", { params: status ? { status } : {} })).data;
+export const approveAdminBooking = async (hotelId: string, bookingId: string) =>
+  (await axiosInstance.patch(`/api/admin/bookings/${hotelId}/${bookingId}/approve`)).data;
+export const rejectAdminBooking = async (hotelId: string, bookingId: string, reason?: string) =>
+  (await axiosInstance.patch(`/api/admin/bookings/${hotelId}/${bookingId}/reject`, { reason })).data;
+export const fetchAuditLogs = async () => (await axiosInstance.get("/api/admin/audit-logs")).data;
+export const fetchAccessLogs = async () => (await axiosInstance.get("/api/admin/access-logs")).data;
+
 export const fetchHotelById = async (hotelId: string): Promise<HotelType> => {
   const { data } = await axiosInstance.get(`/api/hotels/${hotelId}`);
   return data;
