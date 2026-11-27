@@ -7,6 +7,7 @@ export type UserType = {
   firstName: string;
   lastName: string;
   role: UserRole;
+  avatar?: string;
 };
 
 export type HotelStatus = "pending" | "approved" | "rejected";

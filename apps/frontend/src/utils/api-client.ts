@@ -91,6 +91,18 @@ export const rejectAdminBooking = async (hotelId: string, bookingId: string, rea
 export const fetchAuditLogs = async () => (await axiosInstance.get("/api/admin/audit-logs")).data;
 export const fetchAccessLogs = async () => (await axiosInstance.get("/api/admin/access-logs")).data;
 
+// Avatar
+export const uploadAvatar = async (file: File) => {
+  const formData = new FormData();
+  formData.append("avatar", file);
+  const { data } = await axiosInstance.post("/api/users/me/avatar", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+};
+
+export const removeAvatar = async () => (await axiosInstance.delete("/api/users/me/avatar")).data;
+
 export const fetchHotelById = async (hotelId: string): Promise<HotelType> => {
   const { data } = await axiosInstance.get(`/api/hotels/${hotelId}`);
   return data;

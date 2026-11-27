@@ -5,7 +5,8 @@
     "password": "$2b$08$enIOKliA9BGhlTPe2YZQEe/NXOM.6JfAWGt/RkC1PdDbyoK/Hvz7u",
     "firstName": "Demo",
     "lastName": "Host",
-    "role": "admin"
+    "role": "admin",
+    "avatar": "http://localhost:8000/uploads/images/seed/pexels-pixabay-258154.jpg"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf2",
@@ -13,7 +14,8 @@
     "password": "$2b$08$1tAld8uL74Sv9VmYplPwfuZ22KYeSUweL24Ixvg2kMwPpOkQufQDu",
     "firstName": "Sara",
     "lastName": "Ahmadi",
-    "role": "user"
+    "role": "user",
+    "avatar": "http://localhost:8000/uploads/images/seed/pexels-kristina-snowasp-9956592.jpg"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf3",
@@ -21,7 +23,8 @@
     "password": "$2b$08$06NHIB9lrlJMpqs1OPhw/eWiygMliP1bkZmPn8JCXCWtNx5v8qmuq",
     "firstName": "Alex",
     "lastName": "Carter",
-    "role": "user"
+    "role": "user",
+    "avatar": "http://localhost:8000/uploads/images/seed/pexels-jimmy-chan-1458457.jpg"
   },
   {
     "_id": "6554f2ecd4f07417501dcbf4",
@@ -29,6 +32,7 @@
     "password": "$2b$08$l7p8kdJidHJb8maAxYxhm.HlIQdAGlTuIoUE/04rs7tn7t6AqgrLm",
     "firstName": "Mina",
     "lastName": "Lee",
-    "role": "user"
+    "role": "user",
+    "avatar": "http://localhost:8000/uploads/images/seed/pexels-andrea-davis-14369630.jpg"
   }
 ]
