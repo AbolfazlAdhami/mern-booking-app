@@ -4,13 +4,8 @@ import "dotenv/config";
 import cookieParser from "cookie-parser";
 import path from "path";
 import mongoose from "mongoose";
+const indexRouter = require("./routes/index");
 
-import userRoutes from "./routes/users";
-import authRoutes from "./routes/auth";
-import hotelsRoutes from "./routes/hotels";
-import myHotelsRoutes from "./routes/my-hotels";
-import bookingRoutes from "./routes/my-booking";
-import adminRoutes from "./routes/admin";
 import { AccessLog } from "./models/log";
 import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
@@ -19,9 +14,7 @@ import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 
 const PORT = process.env.PORT || 8000;
 
-mongoose
-  .connect(process.env.MONGODB_CONNECTION_STRING as string)
-  .catch((error) => console.error("❌ MongoDB connection error:", error.message));
+mongoose.connect(process.env.MONGODB_CONNECTION_STRING as string).catch((error) => console.error("❌ MongoDB connection error:", error.message));
 
 const app = express();
 app.use(morgan("dev"));
@@ -55,12 +48,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/hotels", hotelsRoutes);
-app.use("/api/my-hotels", myHotelsRoutes);
-app.use("/api/my-bookings", bookingRoutes);
-app.use("/api/admin", adminRoutes);
+app.use("/api", indexRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
