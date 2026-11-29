@@ -4,7 +4,7 @@ import "dotenv/config";
 import cookieParser from "cookie-parser";
 import path from "path";
 import mongoose from "mongoose";
-const indexRouter = require("./routes/index");
+import { router as indexRouter } from "./routes";
 
 import { AccessLog } from "./models/log";
 import morgan from "morgan";
