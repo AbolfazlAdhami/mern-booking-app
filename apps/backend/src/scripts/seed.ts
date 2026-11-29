@@ -2,6 +2,7 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import mongoose from "mongoose";
+import { databaseConfig, publicBaseUrl } from "../conf";
 import Hotel from "../models/hotel";
 import User from "../models/user";
 import type { BookingType, HotelType } from "@mern-booking/shared";
@@ -31,13 +32,9 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8")) as T;
 }
 
-function publicBaseUrl() {
-  return (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 8000}`).replace(/\/+$/, "");
-}
-
 // Mock files use http://localhost:8000; honour PUBLIC_BASE_URL when it changes.
 function withPublicBaseUrl(url: string) {
-  return url.replace(/^https?:\/\/localhost:\d+/, publicBaseUrl());
+  return url.replace(/^https?:\/\/localhost:\d+/, publicBaseUrl);
 }
 
 function stageImages() {
@@ -59,7 +56,7 @@ async function main() {
   const imageCount = stageImages();
   console.log(`📁 Staged ${imageCount} images in ${path.relative(process.cwd(), SEED_IMAGES_DIR)}`);
 
-  await mongoose.connect(process.env.MONGODB_CONNECTION_STRING as string);
+  await mongoose.connect(databaseConfig.connectionString as string);
   console.log("🔌 Connected to MongoDB");
 
   for (const seedUser of users) {

@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 import { validationResult } from "express-validator";
 import { verifyToken } from "../middleware/auth";
 import { registerValidation } from "@mern-booking/shared";
+import { publicBaseUrl, uploadsDirectory } from "../conf";
 
 const router = express.Router();
 
@@ -43,7 +44,7 @@ router.post("/register", registerValidation, async (req: Request, res: Response)
 
     res.cookie("auth_token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV == "production",
+      secure: process.env.NODE_ENV === "production",
       maxAge: 86400000,
     });
     return res.status(200).json({ message: "User registered Successfully" });
@@ -53,7 +54,7 @@ router.post("/register", registerValidation, async (req: Request, res: Response)
   }
 });
 
-const AVATAR_DIR = path.join(__dirname, "../../uploads/avatars");
+const AVATAR_DIR = path.join(uploadsDirectory, "avatars");
 const AVATAR_MAX_SIZE = 2 * 1024 * 1024;
 
 const avatarUpload = multer({
@@ -76,17 +77,13 @@ const avatarUpload = multer({
   },
 });
 
-function publicBaseUrl() {
-  return (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 8000}`).replace(/\/+$/, "");
-}
-
 function removeLocalUpload(url?: string) {
   if (!url) return;
   const marker = "/uploads/";
   const index = url.indexOf(marker);
   if (index === -1) return;
   const relative = url.slice(index + marker.length);
-  const filePath = path.join(__dirname, "../../uploads", relative);
+  const filePath = path.join(uploadsDirectory, relative);
   fs.promises.unlink(filePath).catch(() => undefined);
 }
 
@@ -101,8 +98,8 @@ router.post("/me/avatar", verifyToken, avatarUpload.single("avatar"), async (req
 
     removeLocalUpload(user.avatar);
 
-    const relative = path.relative(path.join(__dirname, "../../uploads"), req.file.path).split(path.sep).join("/");
-    user.avatar = `${publicBaseUrl()}/uploads/${relative}`;
+    const relative = path.relative(uploadsDirectory, req.file.path).split(path.sep).join("/");
+    user.avatar = `${publicBaseUrl}/uploads/${relative}`;
     await user.save();
 
     const safeUser = await User.findById(req.userId).select("-password");

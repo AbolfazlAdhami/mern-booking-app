@@ -10,7 +10,7 @@ import {
   removeFiles,
   toPublicUrls,
   validateImageSizes,
-} from "../lib/uploader";
+} from "../utils/uploader";
 
 const router = express.Router();
 

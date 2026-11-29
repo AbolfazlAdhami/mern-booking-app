@@ -2,9 +2,9 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import multer from "multer";
+import { uploadsDirectory, publicBaseUrl } from "../conf";
 
-// Resolves to apps/backend/uploads both in dev (src/shared) and after build (dist/shared).
-export const UPLOAD_DIR = path.join(__dirname, "../../uploads");
+export const UPLOAD_DIR = uploadsDirectory;
 
 const IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
@@ -43,10 +43,7 @@ const storage = multer.diskStorage({
     cb(null, destination);
   },
   filename(_req, file, cb) {
-    const extension =
-      path.extname(file.originalname).toLowerCase() ||
-      MIME_EXTENSIONS[file.mimetype] ||
-      "";
+    const extension = path.extname(file.originalname).toLowerCase() || MIME_EXTENSIONS[file.mimetype] || "";
     cb(null, `${Date.now()}-${crypto.randomUUID()}${extension}`);
   },
 });
@@ -56,25 +53,16 @@ const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 const upload = multer({
   storage,
-  limits: {
-    // Multer can only enforce one size for the whole request, so videos get the
-    // larger cap and images are re-checked by validateImageSizes below.
-    fileSize: MAX_VIDEO_SIZE,
-    files: 9,
-  },
+  limits: { fileSize: MAX_VIDEO_SIZE, files: 9 },
   fileFilter(_req, file, cb) {
     if (IMAGE_MIME_TYPES.has(file.mimetype) || VIDEO_MIME_TYPES.has(file.mimetype)) {
       return cb(null, true);
     }
-    cb(
-      new Error(
-        "Unsupported file type. Allowed images: JPEG, PNG, WebP, GIF, AVIF. Allowed videos: MP4, WebM, MOV, OGG.",
-      ),
-    );
+    cb(new Error("Unsupported file type. Allowed images: JPEG, PNG, WebP, GIF, AVIF. Allowed videos: MP4, WebM, MOV, OGG."));
   },
 });
 
-// imageFiles: up to 6 images, videoFiles: up to 3 videos.
+// Up to 6 images and 3 videos per hotel request.
 export const hotelMediaUpload = upload.fields([
   { name: "imageFiles", maxCount: 6 },
   { name: "videoFiles", maxCount: 3 },
@@ -90,16 +78,10 @@ export function allFiles(req: { files?: Express.Multer.File[] | { [field: string
   return Array.isArray(req.files) ? req.files : Object.values(req.files).flat();
 }
 
-function publicBaseUrl() {
-  const base = process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 8000}`;
-  return base.replace(/\/+$/, "");
-}
-
-// Turns multer file paths into URLs the frontend can render directly.
 export function toPublicUrls(files: Express.Multer.File[] = []) {
   return files.map((file) => {
     const relativePath = path.relative(UPLOAD_DIR, file.path).split(path.sep).join("/");
-    return `${publicBaseUrl()}/uploads/${relativePath}`;
+    return `${publicBaseUrl}/uploads/${relativePath}`;
   });
 }
 
