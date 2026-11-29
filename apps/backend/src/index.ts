@@ -15,6 +15,7 @@ import { AccessLog } from "./models/log";
 import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
 import openApiDocument from "./openapi";
+import { errorHandler, notFoundHandler } from "./middleware/error-handler";
 
 const PORT = process.env.PORT || 8000;
 
@@ -61,14 +62,8 @@ app.use("/api/my-hotels", myHotelsRoutes);
 app.use("/api/my-bookings", bookingRoutes);
 app.use("/api/admin", adminRoutes);
 
-// Keep upload errors (wrong type, too large, too many files) as JSON responses.
-app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (error.name === "MulterError" || error.message.startsWith("Unsupported file type")) {
-    return res.status(400).json({ message: error.message });
-  }
-  console.error(error);
-  return res.status(500).json({ message: "Internal server error" });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`✅ Server is running on http://localhost:${PORT}`);
