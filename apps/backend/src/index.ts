@@ -13,6 +13,8 @@ import bookingRoutes from "./routes/my-booking";
 import adminRoutes from "./routes/admin";
 import { AccessLog } from "./models/log";
 import morgan from "morgan";
+import swaggerUi from "swagger-ui-express";
+import openApiDocument from "./openapi";
 
 const PORT = process.env.PORT || 8000;
 
@@ -30,6 +32,7 @@ app.use(
     credentials: true,
   }),
 );
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 // Uploaded images and videos (apps/backend/uploads), in dev and after build.
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
