@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import app from "./app";
 import { serverConfig } from "./conf";
+import "dotenv/config";
 
 export async function startServer(): Promise<void> {
   const connectionString = serverConfig.mongodbConnectionString;
@@ -14,3 +15,8 @@ export async function startServer(): Promise<void> {
     console.log(`✅ Server is running on http://localhost:${serverConfig.port}`);
   });
 }
+
+startServer().catch((error: unknown) => {
+  console.error("❌ Failed to start server:", error);
+  process.exitCode = 1;
+});

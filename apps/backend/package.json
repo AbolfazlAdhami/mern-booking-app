@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Express + MongoDB API",
-  "main": "./src/index.ts",
+  "main": "./src/server.ts",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
