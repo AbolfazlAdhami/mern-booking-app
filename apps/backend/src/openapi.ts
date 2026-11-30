@@ -4,17 +4,33 @@ const openApiDocument = {
   info: {
     title: "MERN Booking API",
     version: "1.0.0",
-    description:
-      "API for user accounts, hotel search and management, bookings, and administration. Authentication uses the httpOnly auth_token cookie set by login/register.",
+    description: "API for user accounts, hotel search and management, bookings, and administration. Authentication uses the httpOnly auth_token cookie set by login/register."
   },
-  servers: [{ url: "/api", description: "This server" }],
+  servers: [
+    {
+      url: "/api",
+      description: "This server"
+    }
+  ],
   tags: [
-    { name: "Auth" },
-    { name: "Users" },
-    { name: "Hotels" },
-    { name: "My hotels" },
-    { name: "My bookings" },
-    { name: "Admin" },
+    {
+      name: "Auth"
+    },
+    {
+      name: "Users"
+    },
+    {
+      name: "Hotels"
+    },
+    {
+      name: "My hotels"
+    },
+    {
+      name: "My bookings"
+    },
+    {
+      name: "Admin"
+    }
   ],
   components: {
     securitySchemes: {
@@ -22,141 +38,1218 @@ const openApiDocument = {
         type: "apiKey",
         in: "cookie",
         name: "auth_token",
-        description: "JWT cookie set by POST /auth/login or POST /users/register.",
-      },
+        description: "JWT cookie set by POST /auth/login or POST /users/register."
+      }
     },
     schemas: {
       Error: {
         type: "object",
-        properties: { message: { type: "string" } },
+        properties: {
+          message: {
+            type: "string"
+          }
+        }
       },
       UserInput: {
         type: "object",
-        required: ["firstName", "lastName", "email", "password"],
+        required: [
+          "firstName",
+          "lastName",
+          "email",
+          "password"
+        ],
         properties: {
-          firstName: { type: "string" },
-          lastName: { type: "string" },
-          email: { type: "string", format: "email" },
-          password: { type: "string", minLength: 8, format: "password" },
-        },
+          firstName: {
+            type: "string"
+          },
+          lastName: {
+            type: "string"
+          },
+          email: {
+            type: "string",
+            format: "email"
+          },
+          password: {
+            type: "string",
+            minLength: 8,
+            format: "password"
+          }
+        }
       },
       LoginInput: {
         type: "object",
-        required: ["email", "password"],
+        required: [
+          "email",
+          "password"
+        ],
         properties: {
-          email: { type: "string", format: "email" },
-          password: { type: "string", format: "password" },
-        },
+          email: {
+            type: "string",
+            format: "email"
+          },
+          password: {
+            type: "string",
+            format: "password"
+          }
+        }
       },
       Hotel: {
         type: "object",
         properties: {
-          _id: { type: "string" },
-          userId: { type: "string" },
-          name: { type: "string" },
-          city: { type: "string" },
-          country: { type: "string" },
-          description: { type: "string" },
-          type: { type: "string" },
-          adultCount: { type: "integer" },
-          childCount: { type: "integer" },
-          facilities: { type: "array", items: { type: "string" } },
-          pricePerNight: { type: "number" },
-          starRating: { type: "number" },
-          imageUrls: { type: "array", items: { type: "string", format: "uri" } },
-          videoUrls: { type: "array", items: { type: "string", format: "uri" } },
-          status: { type: "string", enum: ["pending", "approved", "rejected"] },
-          rejectionReason: { type: "string" },
-          lastUpdated: { type: "string", format: "date-time" },
-          bookings: { type: "array", items: { $ref: "#/components/schemas/Booking" } },
-        },
+          _id: {
+            type: "string"
+          },
+          userId: {
+            type: "string"
+          },
+          name: {
+            type: "string"
+          },
+          city: {
+            type: "string"
+          },
+          country: {
+            type: "string"
+          },
+          description: {
+            type: "string"
+          },
+          type: {
+            type: "string"
+          },
+          adultCount: {
+            type: "integer"
+          },
+          childCount: {
+            type: "integer"
+          },
+          facilities: {
+            type: "array",
+            items: {
+              type: "string"
+            }
+          },
+          pricePerNight: {
+            type: "number"
+          },
+          starRating: {
+            type: "number"
+          },
+          imageUrls: {
+            type: "array",
+            items: {
+              type: "string",
+              format: "uri"
+            }
+          },
+          videoUrls: {
+            type: "array",
+            items: {
+              type: "string",
+              format: "uri"
+            }
+          },
+          status: {
+            type: "string",
+            enum: [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          rejectionReason: {
+            type: "string"
+          },
+          lastUpdated: {
+            type: "string",
+            format: "date-time"
+          },
+          bookings: {
+            type: "array",
+            items: {
+              $ref: "#/components/schemas/Booking"
+            }
+          }
+        }
       },
       BookingInput: {
         type: "object",
-        required: ["firstName", "lastName", "email", "adultCount", "childCount", "checkIn", "checkOut", "totalCount"],
+        required: [
+          "firstName",
+          "lastName",
+          "email",
+          "adultCount",
+          "childCount",
+          "checkIn",
+          "checkOut",
+          "totalCount"
+        ],
         properties: {
-          firstName: { type: "string" },
-          lastName: { type: "string" },
-          email: { type: "string", format: "email" },
-          adultCount: { type: "integer", minimum: 1 },
-          childCount: { type: "integer", minimum: 0 },
-          checkIn: { type: "string", format: "date" },
-          checkOut: { type: "string", format: "date" },
-          totalCount: { type: "integer", minimum: 1 },
-        },
+          firstName: {
+            type: "string"
+          },
+          lastName: {
+            type: "string"
+          },
+          email: {
+            type: "string",
+            format: "email"
+          },
+          adultCount: {
+            type: "integer",
+            minimum: 1
+          },
+          childCount: {
+            type: "integer",
+            minimum: 0
+          },
+          checkIn: {
+            type: "string",
+            format: "date"
+          },
+          checkOut: {
+            type: "string",
+            format: "date"
+          },
+          totalCount: {
+            type: "integer",
+            minimum: 1
+          }
+        }
       },
       Booking: {
         allOf: [
-          { $ref: "#/components/schemas/BookingInput" },
+          {
+            $ref: "#/components/schemas/BookingInput"
+          },
           {
             type: "object",
             properties: {
-              _id: { type: "string" },
-              userId: { type: "string" },
-              status: { type: "string", enum: ["pending", "approved", "rejected"] },
-              rejectionReason: { type: "string" },
-            },
-          },
-        ],
-      },
-    },
+              _id: {
+                type: "string"
+              },
+              userId: {
+                type: "string"
+              },
+              status: {
+                type: "string",
+                enum: [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              rejectionReason: {
+                type: "string"
+              }
+            }
+          }
+        ]
+      }
+    }
   },
   paths: {
     "/auth/login": {
       post: {
-        tags: ["Auth"], summary: "Log in and set the auth cookie", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/LoginInput" } } } },
-        responses: { "200": { description: "Authenticated; sets auth_token cookie." }, "400": { description: "Invalid input or credentials." } },
-      },
+        tags: [
+          "Auth"
+        ],
+        summary: "Log in and set the auth cookie",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/LoginInput"
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Authenticated; sets auth_token cookie."
+          },
+          "400": {
+            description: "Invalid input or credentials."
+          }
+        }
+      }
     },
-    "/auth/validate-token": { get: { tags: ["Auth"], summary: "Validate the current auth cookie", security: [{ CookieAuth: [] }], responses: { "200": { description: "Token is valid." }, "401": { description: "Missing or invalid token." } } } },
-    "/auth/logout": { post: { tags: ["Auth"], summary: "Clear the auth cookie", security: [{ CookieAuth: [] }], responses: { "200": { description: "Logged out." }, "401": { description: "Unauthorized." } } } },
+    "/auth/validate-token": {
+      get: {
+        tags: [
+          "Auth"
+        ],
+        summary: "Validate the current auth cookie",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Token is valid."
+          },
+          "401": {
+            description: "Missing or invalid token."
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      post: {
+        tags: [
+          "Auth"
+        ],
+        summary: "Clear the auth cookie",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Logged out."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      }
+    },
     "/users/register": {
       post: {
-        tags: ["Users"], summary: "Register an account", requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/UserInput" } } } },
-        responses: { "200": { description: "Account registered; sets auth_token cookie." }, "400": { description: "Validation error or email already exists." } },
-      },
+        tags: [
+          "Users"
+        ],
+        summary: "Register an account",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/UserInput"
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Account registered; sets auth_token cookie."
+          },
+          "400": {
+            description: "Validation error or email already exists."
+          }
+        }
+      }
     },
-    "/users/me": { get: { tags: ["Users"], summary: "Get the current user", security: [{ CookieAuth: [] }], responses: { "200": { description: "Current user profile." }, "401": { description: "Unauthorized." } } } },
+    "/users/me": {
+      get: {
+        tags: [
+          "Users"
+        ],
+        summary: "Get the current user",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Current user profile."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      }
+    },
     "/users/me/avatar": {
-      post: { tags: ["Users"], summary: "Upload a profile avatar (JPEG or PNG, max 2 MB)", security: [{ CookieAuth: [] }], requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", required: ["avatar"], properties: { avatar: { type: "string", format: "binary" } } } } } }, responses: { "200": { description: "Avatar updated." }, "400": { description: "Missing or invalid image." }, "401": { description: "Unauthorized." } } },
-      delete: { tags: ["Users"], summary: "Remove the current user's avatar", security: [{ CookieAuth: [] }], responses: { "200": { description: "Avatar removed." }, "401": { description: "Unauthorized." } } },
+      post: {
+        tags: [
+          "Users"
+        ],
+        summary: "Upload a profile avatar (JPEG or PNG, max 2 MB)",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: [
+                  "avatar"
+                ],
+                properties: {
+                  avatar: {
+                    type: "string",
+                    format: "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Avatar updated."
+          },
+          "400": {
+            description: "Missing or invalid image."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      },
+      delete: {
+        tags: [
+          "Users"
+        ],
+        summary: "Remove the current user's avatar",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Avatar removed."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      }
     },
-    "/hotels": { get: { tags: ["Hotels"], summary: "List approved hotels", responses: { "200": { description: "Hotels and total count." } } } },
-    "/hotels/search": { get: { tags: ["Hotels"], summary: "Search approved hotels", parameters: [
-      { name: "destination", in: "query", schema: { type: "string" } }, { name: "page", in: "query", schema: { type: "integer", minimum: 1 } },
-      { name: "checkIn", in: "query", schema: { type: "string", format: "date" } }, { name: "checkOut", in: "query", schema: { type: "string", format: "date" } },
-      { name: "adultCount", in: "query", schema: { type: "integer" } }, { name: "childCount", in: "query", schema: { type: "integer" } },
-      { name: "facilities", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true },
-      { name: "types", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true },
-      { name: "stars", in: "query", schema: { type: "array", items: { type: "string" } }, style: "form", explode: true },
-      { name: "maxPrice", in: "query", schema: { type: "number" } }, { name: "sortOption", in: "query", schema: { type: "string", enum: ["starRating", "pricePerNightAsc", "pricePerNightDesc"] } },
-    ], responses: { "200": { description: "Paged matching hotels." } } } },
-    "/hotels/{id}": { get: { tags: ["Hotels"], summary: "Get a hotel by ID", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Hotel record." }, "404": { description: "Hotel not found." } } } },
-    "/hotels/{hotelId}/bookings": { post: { tags: ["Hotels"], summary: "Create a booking for an approved hotel", security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/BookingInput" } } } }, responses: { "201": { description: "Booking created with pending status." }, "401": { description: "Unauthorized." }, "404": { description: "Hotel not found." } } } },
-    "/hotels/{hotelId}/bookings/payment-intent": { post: { tags: ["Hotels"], summary: "Create booking payment intent (currently unimplemented)", description: "The current route handler is empty and does not send a response. This endpoint is not usable until implemented.", security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "No response is currently implemented; request will remain open." } } } },
+    "/hotels": {
+      get: {
+        tags: [
+          "Hotels"
+        ],
+        summary: "List approved hotels",
+        responses: {
+          "200": {
+            description: "Hotels and total count."
+          }
+        }
+      }
+    },
+    "/hotels/search": {
+      get: {
+        tags: [
+          "Hotels"
+        ],
+        summary: "Search approved hotels",
+        parameters: [
+          {
+            name: "destination",
+            in: "query",
+            schema: {
+              type: "string"
+            }
+          },
+          {
+            name: "page",
+            in: "query",
+            schema: {
+              type: "integer",
+              minimum: 1
+            }
+          },
+          {
+            name: "checkIn",
+            in: "query",
+            schema: {
+              type: "string",
+              format: "date"
+            }
+          },
+          {
+            name: "checkOut",
+            in: "query",
+            schema: {
+              type: "string",
+              format: "date"
+            }
+          },
+          {
+            name: "adultCount",
+            in: "query",
+            schema: {
+              type: "integer"
+            }
+          },
+          {
+            name: "childCount",
+            in: "query",
+            schema: {
+              type: "integer"
+            }
+          },
+          {
+            name: "facilities",
+            in: "query",
+            schema: {
+              type: "array",
+              items: {
+                type: "string"
+              }
+            },
+            style: "form",
+            explode: true
+          },
+          {
+            name: "types",
+            in: "query",
+            schema: {
+              type: "array",
+              items: {
+                type: "string"
+              }
+            },
+            style: "form",
+            explode: true
+          },
+          {
+            name: "stars",
+            in: "query",
+            schema: {
+              type: "array",
+              items: {
+                type: "string"
+              }
+            },
+            style: "form",
+            explode: true
+          },
+          {
+            name: "maxPrice",
+            in: "query",
+            schema: {
+              type: "number"
+            }
+          },
+          {
+            name: "sortOption",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: [
+                "starRating",
+                "pricePerNightAsc",
+                "pricePerNightDesc"
+              ]
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Paged matching hotels."
+          }
+        }
+      }
+    },
+    "/hotels/{id}": {
+      get: {
+        tags: [
+          "Hotels"
+        ],
+        summary: "Get a hotel by ID",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Hotel record."
+          },
+          "404": {
+            description: "Hotel not found."
+          }
+        }
+      }
+    },
+    "/hotels/{hotelId}/bookings": {
+      post: {
+        tags: [
+          "Hotels"
+        ],
+        summary: "Create a booking for an approved hotel",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                $ref: "#/components/schemas/BookingInput"
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Booking created with pending status."
+          },
+          "401": {
+            description: "Unauthorized."
+          },
+          "404": {
+            description: "Hotel not found."
+          }
+        }
+      }
+    },
+    "/hotels/{hotelId}/bookings/payment-intent": {
+      post: {
+        tags: [
+          "Hotels"
+        ],
+        summary: "Create booking payment intent (currently unimplemented)",
+        description: "The current route handler is empty and does not send a response. This endpoint is not usable until implemented.",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "No response is currently implemented; request will remain open."
+          }
+        }
+      }
+    },
     "/my-hotels": {
-      get: { tags: ["My hotels"], summary: "List hotels owned by the current user", security: [{ CookieAuth: [] }], responses: { "200": { description: "Owned hotels." }, "401": { description: "Unauthorized." } } },
-      post: { tags: ["My hotels"], summary: "Create a hotel listing", security: [{ CookieAuth: [] }], requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", properties: { name: { type: "string" }, city: { type: "string" }, country: { type: "string" }, description: { type: "string" }, type: { type: "string" }, adultCount: { type: "integer" }, childCount: { type: "integer" }, facilities: { type: "string", description: "JSON array or comma-separated list" }, pricePerNight: { type: "number" }, starRating: { type: "number" }, imageFiles: { type: "array", items: { type: "string", format: "binary" }, maxItems: 6 }, videoFiles: { type: "array", items: { type: "string", format: "binary" }, maxItems: 3 } } } } } }, responses: { "201": { description: "Created listing (pending moderation)." }, "400": { description: "Validation or media upload error." }, "401": { description: "Unauthorized." } } },
+      get: {
+        tags: [
+          "My hotels"
+        ],
+        summary: "List hotels owned by the current user",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Owned hotels."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      },
+      post: {
+        tags: [
+          "My hotels"
+        ],
+        summary: "Create a hotel listing",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                properties: {
+                  name: {
+                    type: "string"
+                  },
+                  city: {
+                    type: "string"
+                  },
+                  country: {
+                    type: "string"
+                  },
+                  description: {
+                    type: "string"
+                  },
+                  type: {
+                    type: "string"
+                  },
+                  adultCount: {
+                    type: "integer"
+                  },
+                  childCount: {
+                    type: "integer"
+                  },
+                  facilities: {
+                    type: "string",
+                    description: "JSON array or comma-separated list"
+                  },
+                  pricePerNight: {
+                    type: "number"
+                  },
+                  starRating: {
+                    type: "number"
+                  },
+                  imageFiles: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "binary"
+                    },
+                    maxItems: 6
+                  },
+                  videoFiles: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "binary"
+                    },
+                    maxItems: 3
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "201": {
+            description: "Created listing (pending moderation)."
+          },
+          "400": {
+            description: "Validation or media upload error."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      }
     },
     "/my-hotels/{id}": {
-      get: { tags: ["My hotels"], summary: "Get an owned hotel", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Hotel record." }, "404": { description: "Hotel not found." } } },
+      get: {
+        tags: [
+          "My hotels"
+        ],
+        summary: "Get an owned hotel",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Hotel record."
+          },
+          "404": {
+            description: "Hotel not found."
+          }
+        }
+      }
     },
     "/my-hotels/{hotelId}": {
-      put: { tags: ["My hotels"], summary: "Update an owned hotel and append media", security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", properties: { imageFiles: { type: "array", items: { type: "string", format: "binary" } }, videoFiles: { type: "array", items: { type: "string", format: "binary" } } } } } } }, responses: { "200": { description: "Updated hotel record." }, "404": { description: "Hotel not found." } } },
+      put: {
+        tags: [
+          "My hotels"
+        ],
+        summary: "Update an owned hotel and append media",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                properties: {
+                  imageFiles: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "binary"
+                    }
+                  },
+                  videoFiles: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                      format: "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Updated hotel record."
+          },
+          "404": {
+            description: "Hotel not found."
+          }
+        }
+      }
     },
-    "/my-bookings": { get: { tags: ["My bookings"], summary: "List the current user's bookings grouped by hotel", security: [{ CookieAuth: [] }], responses: { "200": { description: "Hotels with the user's bookings." }, "401": { description: "Unauthorized." } } } },
-    "/admin/users": { get: { tags: ["Admin"], summary: "List users", security: [{ CookieAuth: [] }], responses: { "200": { description: "Users without passwords." }, "403": { description: "Admin access required." } } } },
-    "/admin/users/{id}/role": { patch: { tags: ["Admin"], summary: "Set a user's role", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["role"], properties: { role: { type: "string", enum: ["user", "admin"] } } } } } }, responses: { "200": { description: "Updated user." }, "403": { description: "Admin access required." } } } },
-    "/admin/users/{id}": { delete: { tags: ["Admin"], summary: "Delete a user", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "User deleted." }, "403": { description: "Admin access required." } } } },
-    "/admin/hotels": { get: { tags: ["Admin"], summary: "List hotels, optionally by status", security: [{ CookieAuth: [] }], parameters: [{ name: "status", in: "query", schema: { type: "string", enum: ["pending", "approved", "rejected"] } }], responses: { "200": { description: "Hotel records." }, "403": { description: "Admin access required." } } } },
-    "/admin/hotels/{id}/approve": { patch: { tags: ["Admin"], summary: "Approve a hotel", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Approved hotel." }, "403": { description: "Admin access required." } } } },
-    "/admin/hotels/{id}/reject": { patch: { tags: ["Admin"], summary: "Reject a hotel", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], requestBody: { content: { "application/json": { schema: { type: "object", properties: { reason: { type: "string" } } } } } }, responses: { "200": { description: "Rejected hotel." }, "403": { description: "Admin access required." } } } },
-    "/admin/bookings": { get: { tags: ["Admin"], summary: "List bookings, optionally by status", security: [{ CookieAuth: [] }], parameters: [{ name: "status", in: "query", schema: { type: "string", enum: ["pending", "approved", "rejected"] } }], responses: { "200": { description: "Booking records." }, "403": { description: "Admin access required." } } } },
-    "/admin/bookings/{hotelId}/{bookingId}/approve": { patch: { tags: ["Admin"], summary: "Approve a booking", security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }, { name: "bookingId", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Approved booking." }, "403": { description: "Admin access required." } } } },
-    "/admin/bookings/{hotelId}/{bookingId}/reject": { patch: { tags: ["Admin"], summary: "Reject a booking", security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }, { name: "bookingId", in: "path", required: true, schema: { type: "string" } }], requestBody: { content: { "application/json": { schema: { type: "object", properties: { reason: { type: "string" } } } } } }, responses: { "200": { description: "Rejected booking." }, "403": { description: "Admin access required." } } } },
-    "/admin/audit-logs": { get: { tags: ["Admin"], summary: "Read recent audit logs", security: [{ CookieAuth: [] }], responses: { "200": { description: "Up to 200 recent audit logs." }, "403": { description: "Admin access required." } } } },
-    "/admin/access-logs": { get: { tags: ["Admin"], summary: "Read recent access logs", security: [{ CookieAuth: [] }], responses: { "200": { description: "Up to 500 recent access logs." }, "403": { description: "Admin access required." } } } },
-  },
+    "/my-bookings": {
+      get: {
+        tags: [
+          "My bookings"
+        ],
+        summary: "List the current user's bookings grouped by hotel",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Hotels with the user's bookings."
+          },
+          "401": {
+            description: "Unauthorized."
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      get: {
+        tags: [
+          "Admin"
+        ],
+        summary: "List users",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Users without passwords."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/role": {
+      patch: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Set a user's role",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: [
+                  "role"
+                ],
+                properties: {
+                  role: {
+                    type: "string",
+                    enum: [
+                      "user",
+                      "admin"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Updated user."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/users/{id}": {
+      delete: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Delete a user",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "User deleted."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/hotels": {
+      get: {
+        tags: [
+          "Admin"
+        ],
+        summary: "List hotels, optionally by status",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "status",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Hotel records."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/hotels/{id}/approve": {
+      patch: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Approve a hotel",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Approved hotel."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/hotels/{id}/reject": {
+      patch: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Reject a hotel",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  reason: {
+                    type: "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Rejected hotel."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/bookings": {
+      get: {
+        tags: [
+          "Admin"
+        ],
+        summary: "List bookings, optionally by status",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "status",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Booking records."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/bookings/{hotelId}/{bookingId}/approve": {
+      patch: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Approve a booking",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          },
+          {
+            name: "bookingId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Approved booking."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/bookings/{hotelId}/{bookingId}/reject": {
+      patch: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Reject a booking",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          },
+          {
+            name: "bookingId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  reason: {
+                    type: "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          "200": {
+            description: "Rejected booking."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/audit-logs": {
+      get: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Read recent audit logs",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Up to 200 recent audit logs."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    },
+    "/admin/access-logs": {
+      get: {
+        tags: [
+          "Admin"
+        ],
+        summary: "Read recent access logs",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Up to 500 recent access logs."
+          },
+          "403": {
+            description: "Admin access required."
+          }
+        }
+      }
+    }
+  }
 } as const;
 
 export default openApiDocument;
