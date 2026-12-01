@@ -2,7 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import multer from "multer";
-import { uploadsDirectory, publicBaseUrl } from "../conf";
+import { uploadsDirectory, publicBaseUrl } from "../../conf";
 
 export const UPLOAD_DIR = uploadsDirectory;
 

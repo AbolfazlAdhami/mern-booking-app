@@ -1,7 +1,11 @@
 import { NextFunction, Request, Response } from "express";
 
-// Multipart bodies arrive as strings, so convert the fields the schema expects.
-export function normalizeHotelBody(req: Request, _res: Response, next: NextFunction) {
+/**
+ * Normalizes multipart/form-data hotel request body fields.
+ * - Parses `facilities` from JSON string or comma-separated string to string array
+ * - Converts numeric string fields to numbers
+ */
+export const normalizeHotelBody = (req: Request, _res: Response, next: NextFunction) => {
   if (typeof req.body.facilities === "string") {
     try {
       const parsed = JSON.parse(req.body.facilities);
@@ -21,4 +25,4 @@ export function normalizeHotelBody(req: Request, _res: Response, next: NextFunct
   }
 
   next();
-}
+};

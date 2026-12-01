@@ -1,4 +1,5 @@
-import { uploadsDirectory } from "../conf";
+import crypto from "crypto";
+import { uploadsDirectory } from "../../conf";
 import fs from "fs";
 import multer from "multer";
 import path from "path";

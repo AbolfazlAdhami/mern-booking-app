@@ -3,7 +3,7 @@ import User from "../models/user";
 import jwt from "jsonwebtoken";
 import { validationResult } from "express-validator";
 import { publicBaseUrl, uploadsDirectory } from "../conf";
-import { removeLocalUpload } from "../utils/avatar-uploader";
+import { removeLocalUpload } from "../utils/upload";
 import path from "path";
 
 export const getMyInfo = async (req: Request, res: Response) => {

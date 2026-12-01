@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import Hotel from "../models/hotel";
 import { HotelType } from "@mern-booking/shared";
-import { allFiles, filesFor, removeFiles, toPublicUrls } from "../utils/uploader";
+import { allFiles, filesFor, removeFiles, toPublicUrls } from "../utils/upload";
 
 export const createNewHotel = async (req: Request, res: Response) => {
   const errors = validationResult(req);

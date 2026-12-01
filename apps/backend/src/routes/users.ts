@@ -2,7 +2,7 @@ import express from "express";
 import { verifyToken } from "../middleware/auth";
 import { registerValidation } from "@mern-booking/shared";
 import { getMyInfo, createNewUser, uploadUserAvatar, deleteUserAvatar } from "../controller/user.controller";
-import { avatarUpload } from "../utils/avatar-uploader";
+import { avatarUpload } from "../utils/upload";
 
 const router = express.Router();
 

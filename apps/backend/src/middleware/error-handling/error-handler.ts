@@ -1,12 +1,4 @@
-import { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from "express";
-
-/** Converts unmatched API requests to a predictable JSON 404 response. */
-export const notFoundHandler: RequestHandler = (req, res) => {
-  res.status(404).json({
-    message: "Route not found",
-    path: req.originalUrl,
-  });
-};
+import { ErrorRequestHandler, NextFunction, Request, Response } from "express";
 
 /** Central error serializer; retain safe client errors while hiding internals. */
 export const errorHandler: ErrorRequestHandler = (
