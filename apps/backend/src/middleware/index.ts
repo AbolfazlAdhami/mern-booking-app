@@ -1,4 +1,4 @@
-import express, { NextFunction, Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 
 // Multipart bodies arrive as strings, so convert the fields the schema expects.
 export function normalizeHotelBody(req: Request, _res: Response, next: NextFunction) {

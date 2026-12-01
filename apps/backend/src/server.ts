@@ -1,7 +1,7 @@
+import "dotenv/config";
 import mongoose from "mongoose";
 import app from "./app";
 import { serverConfig } from "./conf";
-import "dotenv/config";
 
 export async function startServer(): Promise<void> {
   const connectionString = serverConfig.mongodbConnectionString;

@@ -29,7 +29,8 @@ export const createNewUser = async (req: Request, res: Response) => {
 
     if (user) return res.status(400).json({ message: "User already exists" });
 
-    user = new User(req.body);
+    const { firstName, lastName, email, password } = req.body;
+    user = new User({ firstName, lastName, email, password, role: "user" });
     await user.save();
 
     const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET_KEY as string, {

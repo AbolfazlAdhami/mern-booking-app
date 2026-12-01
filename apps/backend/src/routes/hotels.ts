@@ -4,6 +4,7 @@ import Hotel from "../models/hotel";
 import { constructSearchQuery } from "@mern-booking/shared";
 import type { HotelSearchQuery, HotelSearchResponse, HotelType } from "@mern-booking/shared";
 import { verifyToken } from "../middleware/auth";
+import { bookingValidation } from "@mern-booking/shared";
 
 const router = express.Router();
 
@@ -63,7 +64,7 @@ router.get("/:id", [param("id").notEmpty().withMessage("Hotel ID is Required")],
 
   const id = req.params.id.toString();
   try {
-    const hotel = await Hotel.findById(id);
+    const hotel = await Hotel.findOne({ _id: id, status: "approved" });
     if (!hotel) return res.status(404).json({ message: "Hotel not found" });
     return res.json(hotel);
   } catch (error) {
@@ -72,7 +73,12 @@ router.get("/:id", [param("id").notEmpty().withMessage("Hotel ID is Required")],
   }
 });
 
-router.post("/:hotelId/bookings", verifyToken, async (req: Request, res: Response) => {
+router.post("/:hotelId/bookings", verifyToken, bookingValidation, async (req: Request, res: Response) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
   try {
     const hotel = await Hotel.findById(req.params.hotelId);
     if (!hotel) return res.status(404).json({ message: "Hotel not found" });
@@ -86,11 +92,11 @@ router.post("/:hotelId/bookings", verifyToken, async (req: Request, res: Respons
       firstName,
       lastName,
       email,
-      adultCount: Number(adultCount),
-      childCount: Number(childCount),
-      checkIn: new Date(checkIn),
-      checkOut: new Date(checkOut),
-      totalCount: Number(totalCount),
+      adultCount,
+      childCount,
+      checkIn,
+      checkOut,
+      totalCount,
       status: "pending",
     };
 
@@ -104,6 +110,8 @@ router.post("/:hotelId/bookings", verifyToken, async (req: Request, res: Respons
   }
 });
 
-router.post("/:hotelId/bookings/payment-intent", verifyToken, async (_req: Request, _res: Response) => {});
+router.post("/:hotelId/bookings/payment-intent", verifyToken, (_req: Request, res: Response) => {
+  return res.status(501).json({ message: "Payment intent is not implemented" });
+});
 
 export default router;

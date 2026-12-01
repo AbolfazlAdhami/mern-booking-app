@@ -122,3 +122,8 @@ export const fetchMyBookings = async (): Promise<HotelType[]> => {
   const { data } = await axiosInstance.get("/api/my-bookings");
   return data;
 };
+
+export const deleteMyBooking = async (hotelId: string, bookingId: string) => {
+  const { data } = await axiosInstance.delete(`/api/my-bookings/${hotelId}/${bookingId}`);
+  return data;
+};

@@ -647,8 +647,8 @@ const openApiDocument = {
           }
         ],
         responses: {
-          "200": {
-            description: "No response is currently implemented; request will remain open."
+          "501": {
+            description: "Payment intent is not implemented."
           }
         }
       }
@@ -860,6 +860,51 @@ const openApiDocument = {
           },
           "401": {
             description: "Unauthorized."
+          }
+        }
+      }
+    },
+    "/my-bookings/{hotelId}/{bookingId}": {
+      delete: {
+        tags: [
+          "My bookings"
+        ],
+        summary: "Delete one of the current user's bookings",
+        security: [
+          {
+            CookieAuth: []
+          }
+        ],
+        parameters: [
+          {
+            name: "hotelId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          },
+          {
+            name: "bookingId",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Booking deleted."
+          },
+          "400": {
+            description: "Invalid hotel or booking ID."
+          },
+          "401": {
+            description: "Unauthorized."
+          },
+          "404": {
+            description: "Hotel not found, or the booking does not exist or belongs to another user."
           }
         }
       }
