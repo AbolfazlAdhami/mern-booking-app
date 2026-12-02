@@ -6,7 +6,7 @@ import path from "path";
 import swaggerUi from "swagger-ui-express";
 import { AccessLog } from "./models/log";
 import { errorHandler, notFoundHandler } from "./middleware/error-handling";
-import openApiDocument from "./openapi";
+import openApiDocument from "./openapi-document";
 import { router as apiRouter } from "./routes";
 import { serverConfig, uploadsDirectory } from "./conf";
 
