@@ -1,18 +1,25 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "react-query";
+import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
+import AuthShell from "@/components/AuthShell";
 import * as apiClient from "@/utils/api-client";
 import { useAppContext } from "@/contexts/AppContext";
 import type { SignInFormData } from "@/types";
-import { RegisterPageStyle } from "@/constants/styles";
+
+const labelClass = "font-label text-[9px] uppercase tracking-[0.22em] text-stone";
+const inputClass =
+  "w-full rounded-none border-0 border-b border-ink/20 bg-transparent px-0 py-3 text-[15px] text-ink placeholder:text-ink/30 focus:border-clay focus:outline-none focus:ring-0";
+const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-clay";
 
 const SignIn = () => {
   const { showToast } = useAppContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-
   const location = useLocation();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -22,56 +29,147 @@ const SignIn = () => {
 
   const mutation = useMutation(apiClient.signIn, {
     onSuccess: async () => {
-      showToast({ message: "Sign in Successful!", type: "SUCCESS" });
+      showToast({ message: "Welcome back — you're signed in.", type: "SUCCESS" });
       await queryClient.invalidateQueries("validateToken");
       navigate(location.state?.from?.pathname || "/");
     },
-    onError: (error: Error) => {
-      showToast({ message: error.message, type: "ERROR" });
-    },
   });
 
-  const onSubmit = handleSubmit((data) => {
-    mutation.mutate(data);
-  });
+  const onSubmit = handleSubmit((data) => mutation.mutate(data));
+  const errorMessage = mutation.isError ? (mutation.error as Error).message : null;
 
   return (
-    <main className="max-w-screen bg-[url('/signin.jpg')] bg-cover bg-bottom bg-no-repeat relative   h-screen flex justify-center items-center">
-      <form className={RegisterPageStyle.registerForm} onSubmit={onSubmit}>
-        <h2 className="text-3xl text-white font-bold">Sign In</h2>
-        <label className={RegisterPageStyle.labelStyle}>
-          Email
-          <input type="email" className={RegisterPageStyle.textInputStyle} {...register("email", { required: "This field is required" })}></input>
-          {errors.email && <span className="text-red-500">{errors.email.message}</span>}
-        </label>
-        <label className={RegisterPageStyle.labelStyle}>
-          Password
+    <AuthShell
+      imageSrc="/signin.jpg"
+      imageAlt="A sunlit coastal town rising above the beach in Positano"
+      imagePosition="center 58%"
+      pageIndex="01 / 02"
+      eyebrow="Member access"
+      headline={
+        <>
+          Good to see
+          <br />
+          you <em className="italic text-saffron">again.</em>
+        </>
+      }
+      intro="Your saved stays, upcoming trips, and favourite corners of the world are exactly where you left them."
+      quote="The best rooms are the ones you don't want to leave."
+      quoteSource="Notes from the road — vol. 04"
+    >
+      <div className="auth-rise auth-delay-2">
+        <p className="font-label text-[9px] uppercase tracking-[0.3em] text-clay">
+          Returning guest
+        </p>
+        <h2 className="mt-3 font-display text-[clamp(2.4rem,4vw,3.5rem)] font-light leading-[0.94] tracking-[-0.045em]">
+          Welcome back.
+        </h2>
+        <p className="mt-4 max-w-[34ch] text-[13.5px] leading-6 text-stone">
+          Sign in to pick up where you left off. Your next stay is already waiting.
+        </p>
+      </div>
+
+      <form className="auth-rise auth-delay-3 mt-9 space-y-6" onSubmit={onSubmit} noValidate>
+        <div>
+          <label className={labelClass} htmlFor="signin-email">
+            Email address
+          </label>
           <input
-            type="password"
-            className={RegisterPageStyle.textInputStyle}
-            {...register("password", {
-              required: "This field is required",
-              minLength: {
-                value: 6,
-                message: "Password must be at least 6 characters",
+            id="signin-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            className={inputClass}
+            aria-invalid={Boolean(errors.email)}
+            {...register("email", {
+              required: "Enter your email address",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Enter a valid email address",
               },
             })}
-          ></input>
-          {errors.password && <span className="text-red-500">{errors.password.message}</span>}
-        </label>
-        <span className="flex w-full flex-col  gap-3 justify-between">
-          <button type="submit" className="bg-blue-600  hover:bg-blue-500 text-white p-3 rounded-lg transition-all ease-in font-bold">
-            Login
-          </button>
-          <span className="text-sm px-1 text-gray-50">
-            Not Registered?{" "}
-            <Link className="underline text-blue-100 hover:text-blue-50" to="/register">
-              Create an account here
-            </Link>
+          />
+          {errors.email && <p className={errorClass}>{errors.email.message}</p>}
+        </div>
+
+        <div>
+          <div className="flex items-baseline justify-between gap-4">
+            <label className={labelClass} htmlFor="signin-password">
+              Password
+            </label>
+            <span className="font-label text-[8px] uppercase tracking-[0.16em] text-stone/60">
+              24-hour session
+            </span>
+          </div>
+          <div className="relative">
+            <input
+              id="signin-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className={`${inputClass} pr-10`}
+              aria-invalid={Boolean(errors.password)}
+              {...register("password", {
+                required: "Enter your password",
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters",
+                },
+              })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-0 flex w-9 items-center justify-end text-stone transition hover:text-ink"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {errors.password && <p className={errorClass}>{errors.password.message}</p>}
+        </div>
+
+        <div aria-live="polite">
+          {errorMessage && (
+            <div className="flex items-start gap-3 border-l-2 border-clay bg-clay/[0.06] px-3 py-3">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-clay" />
+              <p className="font-label text-[9px] uppercase leading-5 tracking-[0.14em] text-clay">
+                {errorMessage}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={mutation.isLoading}
+          className="group flex w-full items-center justify-between bg-ink px-5 py-4 text-ivory transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="font-label text-[10px] uppercase tracking-[0.24em]">
+            {mutation.isLoading ? "Signing you in" : "Enter your account"}
           </span>
-        </span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ivory/10 transition duration-300 group-hover:translate-x-1 group-hover:bg-saffron group-hover:text-ink">
+            {mutation.isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowUpRight className="h-4 w-4" />
+            )}
+          </span>
+        </button>
       </form>
-    </main>
+
+      <div className="auth-rise auth-delay-4 mt-8 flex flex-col gap-3 border-t border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-stone">New to MernBooking?</p>
+        <Link
+          to="/register"
+          className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-clay transition hover:text-ink"
+        >
+          Create an account
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </AuthShell>
   );
 };
 

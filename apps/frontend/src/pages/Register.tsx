@@ -1,17 +1,25 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "react-query";
+import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
+import AuthShell from "@/components/AuthShell";
 import * as apiClient from "@/utils/api-client";
 import { useAppContext } from "@/contexts/AppContext";
-
 import type { RegisterFormData } from "@/types";
-import { RegisterPageStyle } from "@/constants/styles";
+
+const labelClass = "font-label text-[9px] uppercase tracking-[0.22em] text-stone";
+const inputClass =
+  "w-full rounded-none border-0 border-b border-ink/20 bg-transparent px-0 py-3 text-[15px] text-ink placeholder:text-ink/30 focus:border-clay focus:outline-none focus:ring-0";
+const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-clay";
 
 const Register = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { showToast } = useAppContext();
+  const [showPassword, setShowPassword] = useState(false);
+
   const {
     register,
     watch,
@@ -19,68 +27,233 @@ const Register = () => {
     formState: { errors },
   } = useForm<RegisterFormData>();
 
+  const password = watch("password") ?? "";
+  const confirmPassword = watch("confirmPassword") ?? "";
+  const passwordIsLongEnough = password.length >= 8;
+  const passwordsMatch = confirmPassword.length > 0 && confirmPassword === password;
+
   const mutation = useMutation(apiClient.register, {
     onSuccess: async () => {
-      showToast({ message: "Registration Success!", type: "SUCCESS" });
+      showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });
       await queryClient.invalidateQueries("validateToken");
       navigate("/");
     },
-    onError: (error: Error) => {
-      showToast({ message: error.message, type: "ERROR" });
-    },
   });
 
-  const onSubmit = handleSubmit((data) => {
-    mutation.mutate(data);
-  });
+  const onSubmit = handleSubmit((data) => mutation.mutate(data));
+  const errorMessage = mutation.isError ? (mutation.error as Error).message : null;
 
   return (
-    <main className="max-w-screen bg-[url('/register.jpg')] bg-cover bg-bottom bg-no-repeat relative   h-screen flex justify-center items-center">
-      <form onSubmit={onSubmit} className={RegisterPageStyle.registerForm}>
-        <h2 className="text-3xl text-white font-bold">Create an Account</h2>
-        <div className="flex flex-col md:flex-row gap-2.5 md:gap-5">
-          <label className={RegisterPageStyle.labelStyle}>
-            First Name
-            <input className={RegisterPageStyle.textInputStyle} {...register("firstName", { required: "This field is required" })} />
-            {errors.firstName && <span className="text-red-500">{errors.firstName.message}</span>}
-          </label>
-          <label className={RegisterPageStyle.labelStyle}>
-            Last Name
-            <input className={RegisterPageStyle.textInputStyle} {...register("lastName", { required: "This field is required" })} />
-            {errors.lastName && <span className="text-red-500">{errors.lastName.message}</span>}
-          </label>
+    <AuthShell
+      imageSrc="/register.jpg"
+      imageAlt="A quiet emerald lake framed by a dense forest"
+      imagePosition="center 45%"
+      pageIndex="02 / 02"
+      eyebrow="New guest"
+      headline={
+        <>
+          Begin
+          <br />
+          somewhere <em className="italic text-saffron">new.</em>
+        </>
+      }
+      intro="Create an account to save the places that catch your eye, keep every booking in one place, and travel a little lighter."
+      quote="Collect places, not things."
+      quoteSource="The slow travel almanac — entry 12"
+    >
+      <div className="auth-rise auth-delay-2">
+        <p className="font-label text-[9px] uppercase tracking-[0.3em] text-clay">
+          First visit
+        </p>
+        <h2 className="mt-3 font-display text-[clamp(2.4rem,4vw,3.5rem)] font-light leading-[0.94] tracking-[-0.045em]">
+          Make yourself
+          <br />
+          at home.
+        </h2>
+        <p className="mt-4 max-w-[36ch] text-[13.5px] leading-6 text-stone">
+          A few details, then the good part: finding somewhere worth waking up in.
+        </p>
+      </div>
+
+      <form className="auth-rise auth-delay-3 mt-8 space-y-5" onSubmit={onSubmit} noValidate>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className={labelClass} htmlFor="register-first-name">
+              First name
+            </label>
+            <input
+              id="register-first-name"
+              autoComplete="given-name"
+              placeholder="Ada"
+              className={inputClass}
+              aria-invalid={Boolean(errors.firstName)}
+              {...register("firstName", {
+                required: "Enter your first name",
+                minLength: { value: 2, message: "At least 2 characters" },
+              })}
+            />
+            {errors.firstName && <p className={errorClass}>{errors.firstName.message}</p>}
+          </div>
+
+          <div>
+            <label className={labelClass} htmlFor="register-last-name">
+              Last name
+            </label>
+            <input
+              id="register-last-name"
+              autoComplete="family-name"
+              placeholder="Lovelace"
+              className={inputClass}
+              aria-invalid={Boolean(errors.lastName)}
+              {...register("lastName", {
+                required: "Enter your last name",
+                minLength: { value: 2, message: "At least 2 characters" },
+              })}
+            />
+            {errors.lastName && <p className={errorClass}>{errors.lastName.message}</p>}
+          </div>
         </div>
-        <label className={RegisterPageStyle.labelStyle}>
-          Email
-          <input className={RegisterPageStyle.textInputStyle} {...register("email", { required: "This field is required" })} />
-          {errors.email && <span className="text-red-500">{errors.email.message}</span>}
-        </label>
-        <label className={RegisterPageStyle.labelStyle}>
-          Password
-          <input className={RegisterPageStyle.textInputStyle} {...register("password", { required: "This field is required" })} type="password" />
-          {errors.password && <span className="text-red-500">{errors.password.message}</span>}
-        </label>
-        <label className={RegisterPageStyle.labelStyle}>
-          Confirm Password
+
+        <div>
+          <label className={labelClass} htmlFor="register-email">
+            Email address
+          </label>
           <input
-            className={RegisterPageStyle.textInputStyle}
-            {...register("confirmPassword", {
-              required: "This field is required",
-              validate: (value) => {
-                if (value !== watch("password")) {
-                  return "Passwords do not match";
-                }
+            id="register-email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            className={inputClass}
+            aria-invalid={Boolean(errors.email)}
+            {...register("email", {
+              required: "Enter your email address",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Enter a valid email address",
               },
             })}
-            type="password"
           />
-          {errors.confirmPassword && <span className="text-red-500">{errors.confirmPassword.message}</span>}
-        </label>
-        <button type="submit" className={RegisterPageStyle.buttonStyle}>
-          Create Account
+          {errors.email && <p className={errorClass}>{errors.email.message}</p>}
+        </div>
+
+        <div>
+          <label className={labelClass} htmlFor="register-password">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              className={`${inputClass} pr-10`}
+              aria-invalid={Boolean(errors.password)}
+              {...register("password", {
+                required: "Choose a password",
+                minLength: {
+                  value: 8,
+                  message: "Password must be at least 8 characters",
+                },
+              })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute inset-y-0 right-0 flex w-9 items-center justify-end text-stone transition hover:text-ink"
+              aria-label={showPassword ? "Hide passwords" : "Show passwords"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-2" aria-live="polite">
+            <span
+              className={`h-px flex-1 transition-colors duration-300 ${
+                passwordIsLongEnough ? "bg-moss" : "bg-ink/15"
+              }`}
+            />
+            <span
+              className={`font-label text-[8px] uppercase tracking-[0.16em] transition-colors duration-300 ${
+                passwordIsLongEnough ? "text-moss" : "text-stone/60"
+              }`}
+            >
+              8+ characters
+            </span>
+          </div>
+          {errors.password && <p className={errorClass}>{errors.password.message}</p>}
+        </div>
+
+        <div>
+          <label className={labelClass} htmlFor="register-confirm-password">
+            Confirm password
+          </label>
+          <input
+            id="register-confirm-password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="Repeat your password"
+            className={inputClass}
+            aria-invalid={Boolean(errors.confirmPassword)}
+            {...register("confirmPassword", {
+              required: "Confirm your password",
+              validate: (value) => value === watch("password") || "Passwords do not match",
+            })}
+          />
+          <div className="mt-2 min-h-3" aria-live="polite">
+            {confirmPassword.length > 0 && !errors.confirmPassword && (
+              <p
+                className={`font-label text-[8px] uppercase tracking-[0.16em] ${
+                  passwordsMatch ? "text-moss" : "text-clay"
+                }`}
+              >
+                {passwordsMatch ? "Passwords match" : "Passwords do not match"}
+              </p>
+            )}
+            {errors.confirmPassword && <p className={errorClass}>{errors.confirmPassword.message}</p>}
+          </div>
+        </div>
+
+        <div aria-live="polite">
+          {errorMessage && (
+            <div className="flex items-start gap-3 border-l-2 border-clay bg-clay/[0.06] px-3 py-3">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-clay" />
+              <p className="font-label text-[9px] uppercase leading-5 tracking-[0.14em] text-clay">
+                {errorMessage}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={mutation.isLoading}
+          className="group flex w-full items-center justify-between bg-ink px-5 py-4 text-ivory transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="font-label text-[10px] uppercase tracking-[0.24em]">
+            {mutation.isLoading ? "Preparing your welcome" : "Create my account"}
+          </span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ivory/10 transition duration-300 group-hover:translate-x-1 group-hover:bg-saffron group-hover:text-ink">
+            {mutation.isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowUpRight className="h-4 w-4" />
+            )}
+          </span>
         </button>
       </form>
-    </main>
+
+      <div className="auth-rise auth-delay-4 mt-7 flex flex-col gap-3 border-t border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-stone">Already have an account?</p>
+        <Link
+          to="/sign-in"
+          className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-clay transition hover:text-ink"
+        >
+          Sign in instead
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </AuthShell>
   );
 };
 
