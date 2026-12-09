@@ -1,14 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
+import type { SearchContext } from "@/types";
 import React, { useContext, useState } from "react";
-
-type SearchContext = {
-  destination: string;
-  checkIn: Date;
-  checkOut: Date;
-  adultCount: number;
-  childCount: number;
-  saveSearchValues: (destination: string, checkIn: Date, checkOut: Date, adultCount: number, childCount: number) => void;
-};
 
 const SearchContext = React.createContext<SearchContext | undefined>(undefined);
 

@@ -17,3 +17,12 @@ export type ToastMessage = {
   message: string;
   type: "SUCCESS" | "ERROR";
 };
+
+export type SearchContext = {
+  destination: string;
+  checkIn: Date;
+  checkOut: Date;
+  adultCount: number;
+  childCount: number;
+  saveSearchValues: (destination: string, checkIn: Date, checkOut: Date, adultCount: number, childCount: number) => void;
+};
