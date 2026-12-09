@@ -1,0 +1,206 @@
+import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
+import axios, { type AxiosRequestConfig } from "axios";
+import type { AccessLogType, AuditLogType, BookingType, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, RegisterFormData, SearchParams, SignInFormData, UserType } from "@/types";
+import { axiosInstance } from "@/utils/axiosInstance";
+
+type ApiRequest = Pick<AxiosRequestConfig, "method" | "data" | "params"> & { url: string };
+type ApiError = { status: number | "FETCH_ERROR"; message: string };
+type PublicUser = Omit<UserType, "password">;
+type MessageResponse = { message: string };
+type Session = { userId: string };
+type BookingRef = { hotelId: string; bookingId: string };
+type AdminBooking = { hotelId: string; hotelName: string; booking: BookingType };
+type ModeratedBooking = { hotel: HotelType; booking: BookingType };
+type NewBooking = Pick<BookingType, "firstName" | "lastName" | "email" | "adultCount" | "childCount" | "totalCount"> & { hotelId: string; checkIn: string; checkOut: string };
+
+function getResponseMessage(data: unknown, fallback: string): string {
+  if (typeof data !== "object" || data === null) return fallback;
+  if ("message" in data && typeof data.message === "string") return data.message;
+
+  const details = "errors" in data ? data.errors : "message" in data ? data.message : undefined;
+  if (!Array.isArray(details)) return fallback;
+
+  const messages = details.flatMap((detail: unknown) => (typeof detail === "object" && detail !== null && "msg" in detail && typeof detail.msg === "string" ? [detail.msg] : []));
+  return messages.join(", ") || fallback;
+}
+
+const axiosBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (request, { signal }) => {
+  try {
+    const response = await axiosInstance({ ...request, signal });
+    return { data: response.data };
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return {
+        error: {
+          status: error.response?.status ?? "FETCH_ERROR",
+          message: getResponseMessage(error.response?.data, error.message),
+        },
+      };
+    }
+    return { error: { status: "FETCH_ERROR", message: "Unexpected API error" } };
+  }
+};
+
+const sessionTags = ["Auth", "User", "MyHotels", "MyBookings", "AdminUsers", "AdminHotels", "AdminBookings", "AuditLogs", "AccessLogs"] as const;
+
+export const api = createApi({
+  reducerPath: "api",
+  baseQuery: axiosBaseQuery,
+  tagTypes: [...sessionTags, "Hotel"],
+  endpoints: (builder) => ({
+    validateToken: builder.query<Session, void>({
+      query: () => ({ url: "/api/auth/validate-token" }),
+      providesTags: ["Auth"],
+    }),
+    getCurrentUser: builder.query<PublicUser, void>({
+      query: () => ({ url: "/api/users/me" }),
+      providesTags: ["User"],
+      keepUnusedDataFor: 0,
+    }),
+    login: builder.mutation<Session, SignInFormData>({
+      query: (data) => ({ url: "/api/auth/login", method: "POST", data }),
+      invalidatesTags: (_result, error) => (error ? [] : sessionTags),
+    }),
+    register: builder.mutation<MessageResponse, Omit<RegisterFormData, "confirmPassword">>({
+      query: (data) => ({ url: "/api/users/register", method: "POST", data }),
+      invalidatesTags: (_result, error) => (error ? [] : sessionTags),
+    }),
+    logout: builder.mutation<void, void>({
+      query: () => ({ url: "/api/auth/logout", method: "POST" }),
+      invalidatesTags: (_result, error) => (error ? [] : sessionTags),
+    }),
+    uploadAvatar: builder.mutation<{ avatar: string; user: PublicUser }, File>({
+      query: (file) => {
+        const data = new FormData();
+        data.append("avatar", file);
+        return { url: "/api/users/me/avatar", method: "POST", data };
+      },
+      invalidatesTags: (_result, error) => (error ? [] : ["User"]),
+    }),
+    removeAvatar: builder.mutation<{ user: PublicUser }, void>({
+      query: () => ({ url: "/api/users/me/avatar", method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : ["User"]),
+    }),
+    getHotels: builder.query<{ data: HotelType[]; metadata: { total: number } }, void>({
+      query: () => ({ url: "/api/hotels" }),
+      providesTags: ["Hotel"],
+    }),
+    searchHotels: builder.query<HotelSearchResponse, SearchParams>({
+      query: (params) => ({ url: "/api/hotels/search", params }),
+      providesTags: ["Hotel"],
+    }),
+    getHotelById: builder.query<HotelType, string>({
+      query: (id) => ({ url: `/api/hotels/${id}` }),
+      providesTags: ["Hotel"],
+    }),
+    getMyHotels: builder.query<HotelType[], void>({
+      query: () => ({ url: "/api/my-hotels" }),
+      providesTags: ["MyHotels"],
+    }),
+    getMyHotelById: builder.query<HotelType, string>({
+      query: (id) => ({ url: `/api/my-hotels/${id}` }),
+      providesTags: ["MyHotels"],
+    }),
+    addMyHotel: builder.mutation<HotelType, FormData>({
+      query: (data) => ({ url: "/api/my-hotels", method: "POST", data }),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels"]),
+    }),
+    updateMyHotel: builder.mutation<HotelType, { hotelId: string; data: FormData }>({
+      query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}`, method: "PUT", data }),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel"]),
+    }),
+    getMyBookings: builder.query<HotelType[], void>({
+      query: () => ({ url: "/api/my-bookings" }),
+      providesTags: ["MyBookings"],
+    }),
+    createBooking: builder.mutation<BookingType, NewBooking>({
+      query: ({ hotelId, ...data }) => ({ url: `/api/hotels/${hotelId}/bookings`, method: "POST", data }),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "AdminBookings"]),
+    }),
+    deleteMyBooking: builder.mutation<MessageResponse & { bookingId: string }, BookingRef>({
+      query: ({ hotelId, bookingId }) => ({ url: `/api/my-bookings/${hotelId}/${bookingId}`, method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "AdminBookings"]),
+    }),
+    createPaymentIntent: builder.mutation<PaymentIntentResponse, { hotelId: string; numberOfNights: string }>({
+      query: ({ hotelId, numberOfNights }) => ({
+        url: `/api/hotels/${hotelId}/bookings/payment-intent`,
+        method: "POST",
+        data: { numberOfNights },
+      }),
+    }),
+    getAdminUsers: builder.query<PublicUser[], void>({
+      query: () => ({ url: "/api/admin/users" }),
+      providesTags: ["AdminUsers"],
+    }),
+    updateAdminUserRole: builder.mutation<PublicUser, { userId: string; role: UserType["role"] }>({
+      query: ({ userId, role }) => ({ url: `/api/admin/users/${userId}/role`, method: "PATCH", data: { role } }),
+      invalidatesTags: (_result, error) => (error ? [] : ["AdminUsers", "User", "AuditLogs"]),
+    }),
+    deleteAdminUser: builder.mutation<MessageResponse, string>({
+      query: (id) => ({ url: `/api/admin/users/${id}`, method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : ["AdminUsers", "User", "AuditLogs"]),
+    }),
+    getAdminHotels: builder.query<HotelType[], HotelStatus | void>({
+      query: (status) => ({ url: "/api/admin/hotels", params: { status } }),
+      providesTags: ["AdminHotels"],
+    }),
+    moderateHotel: builder.mutation<HotelType, { hotelId: string; action: "approve" | "reject"; reason?: string }>({
+      query: ({ hotelId, action, reason }) => ({
+        url: `/api/admin/hotels/${hotelId}/${action}`,
+        method: "PATCH",
+        data: { reason },
+      }),
+      invalidatesTags: (_result, error) => (error ? [] : ["AdminHotels", "MyHotels", "Hotel", "AuditLogs"]),
+    }),
+    getAdminBookings: builder.query<AdminBooking[], BookingType["status"] | void>({
+      query: (status) => ({ url: "/api/admin/bookings", params: { status } }),
+      providesTags: ["AdminBookings"],
+    }),
+    moderateBooking: builder.mutation<ModeratedBooking, BookingRef & { action: "approve" | "reject"; reason?: string }>({
+      query: ({ hotelId, bookingId, action, reason }) => ({
+        url: `/api/admin/bookings/${hotelId}/${bookingId}/${action}`,
+        method: "PATCH",
+        data: { reason },
+      }),
+      invalidatesTags: (_result, error) => (error ? [] : ["AdminBookings", "MyBookings", "AuditLogs"]),
+    }),
+    getAuditLogs: builder.query<AuditLogType[], void>({
+      query: () => ({ url: "/api/admin/audit-logs" }),
+      providesTags: ["AuditLogs"],
+    }),
+    getAccessLogs: builder.query<AccessLogType[], void>({
+      query: () => ({ url: "/api/admin/access-logs" }),
+      providesTags: ["AccessLogs"],
+    }),
+  }),
+});
+
+export const {
+  useValidateTokenQuery,
+  useGetCurrentUserQuery,
+  useLoginMutation,
+  useRegisterMutation,
+  useLogoutMutation,
+  useUploadAvatarMutation,
+  useRemoveAvatarMutation,
+  useGetHotelsQuery,
+  useSearchHotelsQuery,
+  useGetHotelByIdQuery,
+  useGetMyHotelsQuery,
+  useGetMyHotelByIdQuery,
+  useAddMyHotelMutation,
+  useUpdateMyHotelMutation,
+  useGetMyBookingsQuery,
+  useCreateBookingMutation,
+  useDeleteMyBookingMutation,
+  useCreatePaymentIntentMutation,
+  useGetAdminUsersQuery,
+  useUpdateAdminUserRoleMutation,
+  useDeleteAdminUserMutation,
+  useGetAdminHotelsQuery,
+  useModerateHotelMutation,
+  useGetAdminBookingsQuery,
+  useModerateBookingMutation,
+  useGetAuditLogsQuery,
+  useGetAccessLogsQuery,
+} = api;

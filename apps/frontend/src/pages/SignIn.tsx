@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useMutation, useQueryClient } from "react-query";
 import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import AuthShell from "@/components/AuthShell";
-import * as apiClient from "@/utils/api-client";
+import { useLoginMutation } from "@/store/api";
 import { useAppContext } from "@/contexts/AppContext";
 import type { SignInFormData } from "@/types";
 
@@ -17,7 +16,6 @@ const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-
 const SignIn = () => {
   const { showToast } = useAppContext();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -27,16 +25,16 @@ const SignIn = () => {
     handleSubmit,
   } = useForm<SignInFormData>();
 
-  const mutation = useMutation(apiClient.signIn, {
-    onSuccess: async () => {
-      showToast({ message: "Welcome back — you're signed in.", type: "SUCCESS" });
-      await queryClient.invalidateQueries("validateToken");
-      navigate(location.state?.from?.pathname || "/");
-    },
-  });
+  const [login, { isLoading, error }] = useLoginMutation();
 
-  const onSubmit = handleSubmit((data) => mutation.mutate(data));
-  const errorMessage = mutation.isError ? (mutation.error as Error).message : null;
+  const onSubmit = handleSubmit(async (data) => {
+    const result = await login(data);
+    if (result.error) return;
+
+    showToast({ message: "Welcome back — you're signed in.", type: "SUCCESS" });
+    navigate(location.state?.from?.pathname || "/");
+  });
+  const errorMessage = error?.message;
 
   return (
     <AuthShell
@@ -143,14 +141,14 @@ const SignIn = () => {
 
         <button
           type="submit"
-          disabled={mutation.isLoading}
+          disabled={isLoading}
           className="group flex w-full items-center justify-between bg-primary px-5 py-4 text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="font-label text-[10px] uppercase tracking-[0.24em]">
-            {mutation.isLoading ? "Signing you in" : "Enter your account"}
+            {isLoading ? "Signing you in" : "Enter your account"}
           </span>
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-on-primary/10 transition duration-300 group-hover:translate-x-1 group-hover:bg-saffron group-hover:text-ink">
-            {mutation.isLoading ? (
+            {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <ArrowUpRight className="h-4 w-4" />

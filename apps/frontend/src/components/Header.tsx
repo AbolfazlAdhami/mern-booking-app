@@ -1,33 +1,29 @@
 import { useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Link } from "react-router-dom";
-import * as apiClient from "@/utils/api-client";
+import { useGetCurrentUserQuery, useUploadAvatarMutation } from "@/store/api";
 import { useAppContext } from "@/contexts/AppContext";
 import { HeaderStyle } from "@/constants/styles";
 import SignOutButton from "./SignOutButton";
 
 const Header = () => {
-  const { isLoggedIn } = useAppContext();
-  const qc = useQueryClient();
+  const { isLoggedIn, showToast } = useAppContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const { data: user } = useQuery("currentUser", apiClient.fetchCurrentUser, {
-    enabled: isLoggedIn,
-    retry: false,
-  });
-
-  const uploadMutation = useMutation(apiClient.uploadAvatar, {
-    onSuccess: () => qc.invalidateQueries("currentUser"),
-  });
+  const { data: user } = useGetCurrentUserQuery(undefined, { skip: !isLoggedIn });
+  const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
 
   const initials = user
     ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
     : "";
 
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) uploadMutation.mutate(file);
     e.target.value = "";
+    if (!file) return;
+
+    const result = await uploadAvatar(file);
+    if (result.error) {
+      showToast({ message: result.error.message ?? "Could not upload your avatar.", type: "ERROR" });
+    }
   };
 
   return (
@@ -49,7 +45,7 @@ const Header = () => {
                 onClick={() => fileInputRef.current?.click()}
                 className="flex items-center justify-center w-10 h-10 rounded-full bg-surface-secondary hover:bg-primary/15 overflow-hidden text-primary"
                 title="Change avatar (JPEG/PNG, max 2 MB)"
-                disabled={uploadMutation.isLoading}
+                disabled={isUploading}
               >
                 {user?.avatar ? (
                   <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />

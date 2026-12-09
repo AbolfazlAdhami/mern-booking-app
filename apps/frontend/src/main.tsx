@@ -1,31 +1,20 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import { Provider } from "react-redux";
+import App from "./App";
 import "./index.css";
-import { QueryClient, QueryClientProvider } from "react-query";
-import { AppContextProvider as AppContextProviderRaw } from "./contexts/AppContext.tsx";
-import { SearchContextProvider } from "@/contexts/SearchContext.tsx";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-    },
-  },
-});
-
-const AppContextProvider = AppContextProviderRaw as React.ComponentType<{
-  children: React.ReactNode;
-}>;
+import { AppContextProvider } from "@/contexts/AppContext";
+import { SearchContextProvider } from "@/contexts/SearchContext";
+import { store } from "@/store/store";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <Provider store={store}>
       <AppContextProvider>
         <SearchContextProvider>
           <App />
         </SearchContextProvider>
       </AppContextProvider>
-    </QueryClientProvider>
+    </Provider>
   </React.StrictMode>,
 );

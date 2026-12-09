@@ -1,6 +1,5 @@
 import React, { useCallback, useContext, useState } from "react";
-import * as apiClient from "@/utils/api-client";
-import { useQuery } from "react-query";
+import { useValidateTokenQuery } from "@/store/api";
 
 import Toast from "@/components/Toast";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
@@ -27,9 +26,7 @@ export const AppContextProvider = ({ children }: { children: React.ReactNode }) 
 
   const closeToast = useCallback(() => setToast(undefined), []);
 
-  const { isError } = useQuery("validateToken", apiClient.validateToken, {
-    retry: false,
-  });
+  const { isSuccess, isError } = useValidateTokenQuery();
 
   return (
     <AppContext.Provider
@@ -37,7 +34,7 @@ export const AppContextProvider = ({ children }: { children: React.ReactNode }) 
         showToast: (toastMessage) => {
           setToast(toastMessage);
         },
-        isLoggedIn: !isError,
+        isLoggedIn: isSuccess && !isError,
         stripePromise,
       }}
     >

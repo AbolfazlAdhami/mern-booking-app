@@ -55,7 +55,7 @@ const SearchBar = () => {
       <div>
         <DatePicker
           selected={checkIn}
-          onChange={(date) => { if (date) setCheckIn(date); }}
+          onChange={(date: Date | null) => { if (date) setCheckIn(date); }}
           selectsStart
           startDate={checkIn}
           endDate={checkOut}
@@ -72,7 +72,7 @@ const SearchBar = () => {
       <div>
         <DatePicker
           selected={checkOut}
-          onChange={(date) => { if (date) setCheckOut(date); }}
+          onChange={(date: Date | null) => { if (date) setCheckOut(date); }}
           selectsEnd
           startDate={checkIn}
           endDate={checkOut}

@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useMutation, useQueryClient } from "react-query";
 import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import AuthShell from "@/components/AuthShell";
-import * as apiClient from "@/utils/api-client";
+import { useRegisterMutation } from "@/store/api";
 import { useAppContext } from "@/contexts/AppContext";
 import type { RegisterFormData } from "@/types";
 
@@ -15,7 +14,6 @@ const inputClass =
 const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-error";
 
 const Register = () => {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { showToast } = useAppContext();
   const [showPassword, setShowPassword] = useState(false);
@@ -32,16 +30,16 @@ const Register = () => {
   const passwordIsLongEnough = password.length >= 8;
   const passwordsMatch = confirmPassword.length > 0 && confirmPassword === password;
 
-  const mutation = useMutation(apiClient.register, {
-    onSuccess: async () => {
-      showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });
-      await queryClient.invalidateQueries("validateToken");
-      navigate("/");
-    },
-  });
+  const [registerUser, { isLoading, error }] = useRegisterMutation();
 
-  const onSubmit = handleSubmit((data) => mutation.mutate(data));
-  const errorMessage = mutation.isError ? (mutation.error as Error).message : null;
+  const onSubmit = handleSubmit(async ({ firstName, lastName, email, password }) => {
+    const result = await registerUser({ firstName, lastName, email, password });
+    if (result.error) return;
+
+    showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });
+    navigate("/");
+  });
+  const errorMessage = error?.message;
 
   return (
     <AuthShell
@@ -227,14 +225,14 @@ const Register = () => {
 
         <button
           type="submit"
-          disabled={mutation.isLoading}
+          disabled={isLoading}
           className="group flex w-full items-center justify-between bg-primary px-5 py-4 text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="font-label text-[10px] uppercase tracking-[0.24em]">
-            {mutation.isLoading ? "Preparing your welcome" : "Create my account"}
+            {isLoading ? "Preparing your welcome" : "Create my account"}
           </span>
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-on-primary/10 transition duration-300 group-hover:translate-x-1 group-hover:bg-saffron group-hover:text-ink">
-            {mutation.isLoading ? (
+            {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <ArrowUpRight className="h-4 w-4" />

@@ -1,22 +1,22 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "react-query";
-import * as apiClient from "@/utils/api-client";
+import {
+  useGetAccessLogsQuery, useGetAdminBookingsQuery, useGetAdminHotelsQuery,
+  useGetAdminUsersQuery, useGetAuditLogsQuery, useModerateBookingMutation,
+  useModerateHotelMutation, useUpdateAdminUserRoleMutation,
+} from "@/store/api";
 
 const Admin = () => {
   const [tab, setTab] = useState<"hotels" | "bookings" | "users" | "logs">("hotels");
-  const qc = useQueryClient();
 
-  const pendingHotels = useQuery(["adminHotels", "pending"], () => apiClient.fetchAdminHotels("pending"));
-  const pendingBookings = useQuery(["adminBookings", "pending"], () => apiClient.fetchAdminBookings("pending"));
-  const users = useQuery("adminUsers", apiClient.fetchAdminUsers);
-  const auditLogs = useQuery("auditLogs", apiClient.fetchAuditLogs);
-  const accessLogs = useQuery("accessLogs", apiClient.fetchAccessLogs);
+  const pendingHotels = useGetAdminHotelsQuery("pending", { skip: tab !== "hotels" });
+  const pendingBookings = useGetAdminBookingsQuery("pending", { skip: tab !== "bookings" });
+  const users = useGetAdminUsersQuery(undefined, { skip: tab !== "users" });
+  const auditLogs = useGetAuditLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
+  const accessLogs = useGetAccessLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
 
-  const approveHotel = useMutation(apiClient.approveAdminHotel, { onSuccess: () => qc.invalidateQueries(["adminHotels", "pending"]) });
-  const rejectHotel = useMutation((id: string) => apiClient.rejectAdminHotel(id, "Rejected by admin"), { onSuccess: () => qc.invalidateQueries(["adminHotels", "pending"]) });
-  const approveBooking = useMutation(({ hotelId, bookingId }: { hotelId: string; bookingId: string }) => apiClient.approveAdminBooking(hotelId, bookingId), { onSuccess: () => qc.invalidateQueries(["adminBookings", "pending"]) });
-  const rejectBooking = useMutation(({ hotelId, bookingId }: { hotelId: string; bookingId: string }) => apiClient.rejectAdminBooking(hotelId, bookingId, "Rejected by admin"), { onSuccess: () => qc.invalidateQueries(["adminBookings", "pending"]) });
-  const setRole = useMutation(({ userId, role }: { userId: string; role: string }) => apiClient.updateAdminUserRole(userId, role), { onSuccess: () => qc.invalidateQueries("adminUsers") });
+  const [moderateHotel, hotelMutation] = useModerateHotelMutation();
+  const [moderateBooking, bookingMutation] = useModerateBookingMutation();
+  const [setRole, roleMutation] = useUpdateAdminUserRoleMutation();
 
   const tabs = ["hotels", "bookings", "users", "logs"] as const;
 
@@ -35,6 +35,8 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Pending hotels</h2>
           {pendingHotels.isLoading && <p>Loading...</p>}
+          {pendingHotels.error && <p role="alert" className="text-error">{pendingHotels.error.message}</p>}
+          {hotelMutation.error && <p role="alert" className="text-error">{hotelMutation.error.message}</p>}
           {pendingHotels.data?.map((h) => (
             <div key={h._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
               <div>
@@ -42,8 +44,8 @@ const Admin = () => {
                 <p className="text-sm text-text-secondary">{h.city}, {h.country} · {h.type} · ${h.pricePerNight}/night</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => approveHotel.mutate(h._id)} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
-                <button onClick={() => rejectHotel.mutate(h._id)} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
+                <button disabled={hotelMutation.isLoading} onClick={() => moderateHotel({ hotelId: h._id, action: "approve" })} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
+                <button disabled={hotelMutation.isLoading} onClick={() => moderateHotel({ hotelId: h._id, action: "reject", reason: "Rejected by admin" })} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
               </div>
             </div>
           ))}
@@ -55,6 +57,8 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Pending bookings</h2>
           {pendingBookings.isLoading && <p>Loading...</p>}
+          {pendingBookings.error && <p role="alert" className="text-error">{pendingBookings.error.message}</p>}
+          {bookingMutation.error && <p role="alert" className="text-error">{bookingMutation.error.message}</p>}
           {pendingBookings.data?.map((b) => (
             <div key={b.booking._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
               <div>
@@ -63,8 +67,8 @@ const Admin = () => {
                 <p className="text-sm text-text-secondary">{new Date(b.booking.checkIn).toLocaleDateString()} → {new Date(b.booking.checkOut).toLocaleDateString()}</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => approveBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
-                <button onClick={() => rejectBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
+                <button disabled={bookingMutation.isLoading} onClick={() => moderateBooking({ hotelId: b.hotelId, bookingId: b.booking._id, action: "approve" })} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
+                <button disabled={bookingMutation.isLoading} onClick={() => moderateBooking({ hotelId: b.hotelId, bookingId: b.booking._id, action: "reject", reason: "Rejected by admin" })} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
               </div>
             </div>
           ))}
@@ -76,6 +80,8 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Users</h2>
           {users.isLoading && <p>Loading...</p>}
+          {users.error && <p role="alert" className="text-error">{users.error.message}</p>}
+          {roleMutation.error && <p role="alert" className="text-error">{roleMutation.error.message}</p>}
           <table className="w-full border border-border bg-surface">
             <thead><tr className="bg-surface-secondary"><th className="p-2 text-left">Name</th><th className="p-2 text-left">Email</th><th className="p-2 text-left">Role</th><th className="p-2">Actions</th></tr></thead>
             <tbody>
@@ -85,7 +91,7 @@ const Admin = () => {
                   <td className="p-2">{u.email}</td>
                   <td className="p-2">{u.role}</td>
                   <td className="p-2 flex gap-2">
-                    <button onClick={() => setRole.mutate({ userId: u._id, role: u.role === "admin" ? "user" : "admin" })} className="bg-primary text-on-primary hover:bg-primary-hover px-2 py-1 rounded text-sm">
+                    <button disabled={roleMutation.isLoading} onClick={() => setRole({ userId: u._id, role: u.role === "admin" ? "user" : "admin" })} className="bg-primary text-on-primary hover:bg-primary-hover px-2 py-1 rounded text-sm">
                       Make {u.role === "admin" ? "user" : "admin"}
                     </button>
                   </td>
@@ -100,6 +106,8 @@ const Admin = () => {
         <div className="space-y-6">
           <div>
             <h2 className="text-xl font-semibold">Audit logs</h2>
+            {auditLogs.isLoading && <p role="status">Loading…</p>}
+            {auditLogs.error && <p role="alert" className="text-error">{auditLogs.error.message}</p>}
             <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
               {auditLogs.data?.map((l) => (
                 <div key={l._id} className="p-2 border-b border-border text-sm">
@@ -110,6 +118,8 @@ const Admin = () => {
           </div>
           <div>
             <h2 className="text-xl font-semibold">Access logs</h2>
+            {accessLogs.isLoading && <p role="status">Loading…</p>}
+            {accessLogs.error && <p role="alert" className="text-error">{accessLogs.error.message}</p>}
             <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
               {accessLogs.data?.map((l) => (
                 <div key={l._id} className="p-2 border-b border-border text-sm font-mono">
