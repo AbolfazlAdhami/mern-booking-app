@@ -28,7 +28,7 @@ const AuthShell = ({
   children,
 }: AuthShellProps) => {
   return (
-    <main className="min-h-screen bg-ivory font-body text-ink lg:grid lg:grid-cols-[1.12fr_0.88fr]">
+    <main className="min-h-screen bg-canvas font-body text-text-primary lg:grid lg:grid-cols-[1.12fr_0.88fr]">
       <section className="auth-photo relative isolate min-h-[46vh] overflow-hidden bg-moss lg:min-h-screen">
         <img
           src={imageSrc}
@@ -79,18 +79,18 @@ const AuthShell = ({
         </div>
       </section>
 
-      <section className="auth-warm-glow relative flex min-h-[54vh] flex-col overflow-hidden bg-ivory px-5 py-6 sm:px-10 lg:min-h-screen lg:px-14 lg:py-9">
+      <section className="auth-warm-glow relative flex min-h-[54vh] flex-col overflow-hidden bg-canvas px-5 py-6 sm:px-10 lg:min-h-screen lg:px-14 lg:py-9">
         <div className="auth-paper pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div className="relative z-10 flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-stone transition hover:text-ink"
+            className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-text-secondary transition hover:text-text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
             All stays
           </Link>
-          <span className="inline-flex items-center gap-1.5 font-label text-[9px] uppercase tracking-[0.22em] text-stone/75">
+          <span className="inline-flex items-center gap-1.5 font-label text-[9px] uppercase tracking-[0.22em] text-text-secondary">
             <LockKeyhole className="h-3 w-3" />
             Secure session
           </span>
@@ -100,7 +100,7 @@ const AuthShell = ({
           <div className="w-full max-w-[430px]">{children}</div>
         </div>
 
-        <div className="relative z-10 flex flex-col gap-1.5 border-t border-ink/10 pt-4 font-label text-[8px] uppercase tracking-[0.22em] text-stone/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative z-10 flex flex-col gap-1.5 border-t border-border pt-4 font-label text-[8px] uppercase tracking-[0.22em] text-text-secondary sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 MernBooking</span>
           <span>Rooms for the curious</span>
         </div>

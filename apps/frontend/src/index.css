@@ -11,8 +11,6 @@
   --color-ink: #102927;
   --color-moss: #164743;
   --color-saffron: #f0c47c;
-  --color-clay: #855519;
-  --color-stone: #505e59;
 }
 
 @theme inline {
@@ -138,7 +136,7 @@ button {
 }
 
 .auth-kicker {
-  color: #f4bc72;
+  color: var(--color-saffron);
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
 }
 
@@ -155,7 +153,7 @@ button {
   height: 420px;
   border-radius: 9999px;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(221, 154, 74, 0.2), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--booking-accent) 15%, transparent), transparent 68%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -166,4 +164,34 @@ button {
   .auth-delay-4 {
     animation: none;
   }
+}
+
+.booking-calendar.react-datepicker {
+  @apply border-border-strong bg-surface font-body text-text-primary;
+}
+
+.booking-calendar .react-datepicker__header {
+  @apply border-border bg-surface-secondary;
+}
+
+.booking-calendar :is(.react-datepicker__current-month, .react-datepicker__day-name, .react-datepicker__day) {
+  @apply text-text-primary;
+}
+
+.booking-calendar .react-datepicker__day--disabled {
+  @apply text-text-secondary opacity-60;
+}
+
+.booking-calendar .react-datepicker__day:not([aria-disabled="true"]):hover,
+.booking-calendar .react-datepicker__day--keyboard-selected,
+.booking-calendar .react-datepicker__day--in-selecting-range {
+  @apply bg-surface-secondary text-text-primary;
+}
+
+.booking-calendar :is(.react-datepicker__day--selected, .react-datepicker__day--in-range) {
+  @apply bg-primary text-on-primary;
+}
+
+.booking-calendar-popper .react-datepicker__triangle {
+  display: none;
 }

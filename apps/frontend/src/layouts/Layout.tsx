@@ -12,10 +12,10 @@ const Layout = ({ children }: Props) => {
     <div className="flex flex-col min-h-screen">
       <Header />
       <Hero />
-      <div className="container mx-auto">
+      <div className="container mx-auto px-4 sm:px-6">
         <SearchBar />
       </div>
-      <div className="container mx-auto py-10 flex-1">{children}</div>
+      <div className="container mx-auto px-4 sm:px-6 py-10 flex-1">{children}</div>
       <Footer />
     </div>
   );

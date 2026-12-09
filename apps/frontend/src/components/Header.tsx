@@ -3,8 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import { Link } from "react-router-dom";
 import * as apiClient from "@/utils/api-client";
 import { useAppContext } from "@/contexts/AppContext";
-import SignOutButton from "./SignOutButton";
 import { HeaderStyle } from "@/constants/styles";
+import SignOutButton from "./SignOutButton";
 
 const Header = () => {
   const { isLoggedIn } = useAppContext();
@@ -31,12 +31,12 @@ const Header = () => {
   };
 
   return (
-    <div className="bg-orange-400 text-white py-6">
-      <div className="container mx-auto flex justify-between items-center">
-        <h1 className="text-3xl text-white font-bold tracking-tight  ">
-          <Link to="/">MernBooking.com</Link>
-        </h1>
-        <div className="flex space-x-2 items-center">
+    <header className="border-b border-border bg-surface py-4">
+      <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+        <Link to="/" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          MernBooking.com
+        </Link>
+        <div className="flex flex-wrap items-center gap-2">
           {isLoggedIn ? (
             <>
               <Link className={HeaderStyle.navLink} to="/my-bookings">
@@ -47,7 +47,7 @@ const Header = () => {
               </Link>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 overflow-hidden"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-surface-secondary hover:bg-primary/15 overflow-hidden text-primary"
                 title="Change avatar (JPEG/PNG, max 2 MB)"
                 disabled={uploadMutation.isLoading}
               >
@@ -67,13 +67,13 @@ const Header = () => {
               <SignOutButton />
             </>
           ) : (
-            <Link to="/sign-in" className={HeaderStyle.singInButton}>
+            <Link to="/sign-in" className={HeaderStyle.signInButton}>
               Sign In
             </Link>
           )}
         </div>
       </div>
-    </div>
+    </header>
   );
 };
 

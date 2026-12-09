@@ -21,11 +21,11 @@ const Admin = () => {
   const tabs = ["hotels", "bookings", "users", "logs"] as const;
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Admin Panel</h1>
-      <div className="flex gap-2 border-b">
+    <div className="container mx-auto space-y-6 px-4 py-8">
+      <h1 className="font-display text-4xl tracking-tight">Admin Panel</h1>
+      <div className="flex gap-2 border-b border-border">
         {tabs.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 ${tab === t ? "border-b-2 border-blue-600 font-bold" : "text-gray-500"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 ${tab === t ? "border-b-2 border-primary font-semibold text-primary" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
@@ -35,15 +35,15 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Pending hotels</h2>
           {pendingHotels.isLoading && <p>Loading...</p>}
-          {pendingHotels.data?.map((h: any) => (
-            <div key={h._id} className="border rounded p-4 flex justify-between items-center">
+          {pendingHotels.data?.map((h) => (
+            <div key={h._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
               <div>
                 <p className="font-bold">{h.name}</p>
-                <p className="text-sm text-gray-600">{h.city}, {h.country} · {h.type} · ${h.pricePerNight}/night</p>
+                <p className="text-sm text-text-secondary">{h.city}, {h.country} · {h.type} · ${h.pricePerNight}/night</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => approveHotel.mutate(h._id)} className="bg-green-600 text-white px-3 py-1 rounded">Approve</button>
-                <button onClick={() => rejectHotel.mutate(h._id)} className="bg-red-600 text-white px-3 py-1 rounded">Reject</button>
+                <button onClick={() => approveHotel.mutate(h._id)} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
+                <button onClick={() => rejectHotel.mutate(h._id)} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
               </div>
             </div>
           ))}
@@ -55,16 +55,16 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Pending bookings</h2>
           {pendingBookings.isLoading && <p>Loading...</p>}
-          {pendingBookings.data?.map((b: any) => (
-            <div key={b.booking._id} className="border rounded p-4 flex justify-between items-center">
+          {pendingBookings.data?.map((b) => (
+            <div key={b.booking._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
               <div>
                 <p className="font-bold">{b.hotelName}</p>
-                <p className="text-sm text-gray-600">{b.booking.firstName} {b.booking.lastName} ({b.booking.email}) · {b.booking.adultCount} adults, {b.booking.childCount} children</p>
-                <p className="text-sm text-gray-600">{new Date(b.booking.checkIn).toLocaleDateString()} → {new Date(b.booking.checkOut).toLocaleDateString()}</p>
+                <p className="text-sm text-text-secondary">{b.booking.firstName} {b.booking.lastName} ({b.booking.email}) · {b.booking.adultCount} adults, {b.booking.childCount} children</p>
+                <p className="text-sm text-text-secondary">{new Date(b.booking.checkIn).toLocaleDateString()} → {new Date(b.booking.checkOut).toLocaleDateString()}</p>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => approveBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-green-600 text-white px-3 py-1 rounded">Approve</button>
-                <button onClick={() => rejectBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-red-600 text-white px-3 py-1 rounded">Reject</button>
+                <button onClick={() => approveBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">Approve</button>
+                <button onClick={() => rejectBooking.mutate({ hotelId: b.hotelId, bookingId: b.booking._id })} className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded">Reject</button>
               </div>
             </div>
           ))}
@@ -76,16 +76,16 @@ const Admin = () => {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Users</h2>
           {users.isLoading && <p>Loading...</p>}
-          <table className="w-full border">
-            <thead><tr className="bg-gray-100"><th className="p-2 text-left">Name</th><th className="p-2 text-left">Email</th><th className="p-2 text-left">Role</th><th className="p-2">Actions</th></tr></thead>
+          <table className="w-full border border-border bg-surface">
+            <thead><tr className="bg-surface-secondary"><th className="p-2 text-left">Name</th><th className="p-2 text-left">Email</th><th className="p-2 text-left">Role</th><th className="p-2">Actions</th></tr></thead>
             <tbody>
-              {users.data?.map((u: any) => (
-                <tr key={u._id} className="border-t">
+              {users.data?.map((u) => (
+                <tr key={u._id} className="border-t border-border">
                   <td className="p-2">{u.firstName} {u.lastName}</td>
                   <td className="p-2">{u.email}</td>
                   <td className="p-2">{u.role}</td>
                   <td className="p-2 flex gap-2">
-                    <button onClick={() => setRole.mutate({ userId: u._id, role: u.role === "admin" ? "user" : "admin" })} className="bg-blue-600 text-white px-2 py-1 rounded text-sm">
+                    <button onClick={() => setRole.mutate({ userId: u._id, role: u.role === "admin" ? "user" : "admin" })} className="bg-primary text-on-primary hover:bg-primary-hover px-2 py-1 rounded text-sm">
                       Make {u.role === "admin" ? "user" : "admin"}
                     </button>
                   </td>
@@ -100,9 +100,9 @@ const Admin = () => {
         <div className="space-y-6">
           <div>
             <h2 className="text-xl font-semibold">Audit logs</h2>
-            <div className="max-h-64 overflow-auto border rounded">
-              {auditLogs.data?.map((l: any) => (
-                <div key={l._id} className="p-2 border-b text-sm">
+            <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
+              {auditLogs.data?.map((l) => (
+                <div key={l._id} className="p-2 border-b border-border text-sm">
                   <span className="font-mono">{new Date(l.createdAt).toLocaleString()}</span> — {l.action} on {l.targetType} {l.targetId} {l.details ? `(${l.details})` : ""} by {l.actorId}
                 </div>
               ))}
@@ -110,9 +110,9 @@ const Admin = () => {
           </div>
           <div>
             <h2 className="text-xl font-semibold">Access logs</h2>
-            <div className="max-h-64 overflow-auto border rounded">
-              {accessLogs.data?.map((l: any) => (
-                <div key={l._id} className="p-2 border-b text-sm font-mono">
+            <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
+              {accessLogs.data?.map((l) => (
+                <div key={l._id} className="p-2 border-b border-border text-sm font-mono">
                   {new Date(l.createdAt).toLocaleString()} {l.method} {l.path} {l.statusCode} {l.durationMs}ms
                 </div>
               ))}

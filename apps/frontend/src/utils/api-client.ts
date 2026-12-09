@@ -1,3 +1,4 @@
+import type { AccessLogType, AuditLogType, BookingType } from "@/types";
 import type { RegisterFormData, SignInFormData, UserType, HotelType, HotelSearchResponse, PaymentIntentResponse, SearchParams } from "@/types/index";
 import { axiosInstance } from "./axiosInstance";
 
@@ -73,23 +74,23 @@ export const fetchHotels = async (): Promise<{ data: HotelType[]; metadata: unkn
 };
 
 // Admin
-export const fetchAdminUsers = async () => (await axiosInstance.get("/api/admin/users")).data;
+export const fetchAdminUsers = async (): Promise<Omit<UserType, "password">[]> => (await axiosInstance.get("/api/admin/users")).data;
 export const updateAdminUserRole = async (userId: string, role: string) =>
   (await axiosInstance.patch(`/api/admin/users/${userId}/role`, { role })).data;
 export const deleteAdminUser = async (userId: string) => (await axiosInstance.delete(`/api/admin/users/${userId}`)).data;
-export const fetchAdminHotels = async (status?: string) =>
+export const fetchAdminHotels = async (status?: string): Promise<HotelType[]> =>
   (await axiosInstance.get("/api/admin/hotels", { params: status ? { status } : {} })).data;
 export const approveAdminHotel = async (id: string) => (await axiosInstance.patch(`/api/admin/hotels/${id}/approve`)).data;
 export const rejectAdminHotel = async (id: string, reason?: string) =>
   (await axiosInstance.patch(`/api/admin/hotels/${id}/reject`, { reason })).data;
-export const fetchAdminBookings = async (status?: string) =>
+export const fetchAdminBookings = async (status?: string): Promise<{ hotelId: string; hotelName: string; booking: BookingType }[]> =>
   (await axiosInstance.get("/api/admin/bookings", { params: status ? { status } : {} })).data;
 export const approveAdminBooking = async (hotelId: string, bookingId: string) =>
   (await axiosInstance.patch(`/api/admin/bookings/${hotelId}/${bookingId}/approve`)).data;
 export const rejectAdminBooking = async (hotelId: string, bookingId: string, reason?: string) =>
   (await axiosInstance.patch(`/api/admin/bookings/${hotelId}/${bookingId}/reject`, { reason })).data;
-export const fetchAuditLogs = async () => (await axiosInstance.get("/api/admin/audit-logs")).data;
-export const fetchAccessLogs = async () => (await axiosInstance.get("/api/admin/access-logs")).data;
+export const fetchAuditLogs = async (): Promise<AuditLogType[]> => (await axiosInstance.get("/api/admin/audit-logs")).data;
+export const fetchAccessLogs = async (): Promise<AccessLogType[]> => (await axiosInstance.get("/api/admin/access-logs")).data;
 
 // Avatar
 export const uploadAvatar = async (file: File) => {

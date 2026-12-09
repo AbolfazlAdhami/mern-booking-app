@@ -1,5 +1,5 @@
 import { cn } from "@/utils";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheckBig, X } from "lucide-react";
 
 type ToastProps = {
@@ -13,42 +13,41 @@ const ANIMATION_DURATION = 300;
 const Toast = ({ message, type, onClose }: ToastProps) => {
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    // Trigger slide-in animation
-    const enter = requestAnimationFrame(() => {
-      setVisible(true);
-    });
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleClose = useCallback(() => {
+    if (closeTimer.current !== null) return;
 
-    const timer = setTimeout(() => {
-      handleClose();
-    }, 5000);
+    setVisible(false);
+    closeTimer.current = setTimeout(onClose, ANIMATION_DURATION);
+  }, [onClose]);
+
+  useEffect(() => {
+    const enter = requestAnimationFrame(() => setVisible(true));
+    const timer = setTimeout(handleClose, 5000);
 
     return () => {
       cancelAnimationFrame(enter);
       clearTimeout(timer);
+      if (closeTimer.current !== null) {
+        clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
     };
-  }, []);
+  }, [handleClose]);
 
-  const handleClose = () => {
-    setVisible(false);
-
-    setTimeout(() => {
-      onClose();
-    }, ANIMATION_DURATION);
-  };
-
-  const styles = type === "SUCCESS" ? "border-green-700 bg-green-400" : "border-red-700 bg-red-400";
+  const styles = type === "SUCCESS" ? "border-success/40 text-success" : "border-error/40 text-error";
 
   return (
-    <div
+    <button
+      type="button"
       onClick={handleClose}
-      className={cn("fixed top-5 right-5 z-50 cursor-pointer rounded-lg border px-5 py-4 shadow-xl select-none text-white", styles, visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0")}
+      className={cn("fixed top-5 right-5 z-50 max-w-[calc(100vw-2.5rem)] rounded-lg border bg-surface motion-safe:transition motion-safe:duration-300 px-5 py-4 text-left shadow-xl", styles, visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0")}
     >
       <div className="flex items-center gap-3">
         <span className="text-lg">{type === "SUCCESS" ? <CircleCheckBig /> : <X />}</span>
         <p className="font-medium">{message}</p>
       </div>
-    </div>
+    </button>
   );
 };
 

@@ -1,14 +1,14 @@
 const Footer = () => {
   return (
-    <div className="bg-blue-800 py-5">
-      <div className="container mx-auto flex justify-between items-center">
-        <span className="text-3xl text-white font-bold tracking-tight">GoHolidays.com</span>
-        <span className="text-white font-bold tracking-tight flex gap-4">
+    <footer className="border-t border-border bg-surface-secondary py-6">
+      <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+        <span className="font-display text-2xl font-semibold tracking-tight">MernBooking.com</span>
+        <span className="flex gap-4 text-sm text-text-secondary">
           <p className="cursor-pointer">Privacy Policy</p>
           <p className="cursor-pointer">Terms of Service</p>
         </span>
       </div>
-    </div>
+    </footer>
   );
 };
 

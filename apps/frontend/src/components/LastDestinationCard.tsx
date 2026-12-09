@@ -7,12 +7,13 @@ type Props = {
 
 export const LastDestinationCard = ({ hotel }: Props) => {
   return (
-    <Link to={`/details/${hotel._id}`} className="relative cursor-pointer overflow-hidden rounded-md">
-      <div className="h-[300px] ">
-        <img src={hotel.imageUrls[0]} className="w-full h-full object-cover object-center" alt="hotel-image" />
+    <Link to={`/details/${hotel._id}`} className="group relative block overflow-hidden rounded-xl border border-border bg-moss">
+      <div className="h-64 sm:h-72">
+        <img src={hotel.imageUrls[0]} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" alt="" />
       </div>
-      <div className="absolute bottom-0 p-4 bg-black/50  w-full rounded-b-md ">
-        <span className="text-white font-bold tracking-tight text-3xl">{hotel.name}</span>
+      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink via-ink/80 to-transparent px-5 pt-12 pb-5 text-ivory">
+        <span className="block font-display text-2xl leading-tight sm:text-3xl">{hotel.name}</span>
+        <span className="mt-1 block text-sm text-ivory/90">{hotel.city}, {hotel.country}</span>
       </div>
     </Link>
   );

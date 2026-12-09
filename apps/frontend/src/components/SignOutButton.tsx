@@ -21,7 +21,7 @@ const SignOutButton = () => {
   };
 
   return (
-    <button onClick={handleClick} className="text-blue-600 px-4 rounded-lg transition-all ease-in font-bold bg-white hover:bg-gray-100 ">
+    <button onClick={handleClick} className="rounded-lg border border-border-strong px-4 py-2 text-sm font-semibold hover:bg-surface-secondary">
       Sign Out
     </button>
   );

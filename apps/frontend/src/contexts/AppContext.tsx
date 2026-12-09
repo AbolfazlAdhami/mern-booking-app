@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useCallback, useContext, useState } from "react";
 import * as apiClient from "@/utils/api-client";
 import { useQuery } from "react-query";
 
@@ -25,6 +25,8 @@ const stripePromise = loadStripe(STRIPE_PUB_KEY);
 export const AppContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [toast, setToast] = useState<ToastMessage | undefined>(undefined);
 
+  const closeToast = useCallback(() => setToast(undefined), []);
+
   const { isError } = useQuery("validateToken", apiClient.validateToken, {
     retry: false,
   });
@@ -39,12 +41,14 @@ export const AppContextProvider = ({ children }: { children: React.ReactNode }) 
         stripePromise,
       }}
     >
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(undefined)} />}
+      {toast && <Toast key={toast.message} message={toast.message} type={toast.type} onClose={closeToast} />}
       {children}
     </AppContext.Provider>
   );
 };
 
+// The context hook is colocated with its provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAppContext = () => {
   const context = useContext(AppContext);
   return context as AppContext;
