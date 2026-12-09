@@ -2,11 +2,12 @@ import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import Hotel from "../models/hotel";
 import { HotelType } from "@mern-booking/shared";
+import { parseStay, ROOM_HOLDING_STATUSES } from "../utils/availability";
 import { allFiles, filesFor, removeFiles, toPublicUrls } from "../utils/upload";
 
 const editableHotelFields = [
   "name", "city", "country", "description", "type", "adultCount", "childCount",
-  "facilities", "pricePerNight", "starRating",
+  "facilities", "pricePerNight", "starRating", "roomCount",
 ] as const satisfies readonly (keyof HotelType)[];
 
 function editableFields(body: Record<string, unknown> = {}) {
@@ -76,6 +77,29 @@ export const updateHotelData = async (req: Request, res: Response) => {
     if (!hotel) {
       removeFiles(allFiles(req));
       return res.status(404).json({ message: "Hotel not found" });
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body, "roomCount")) {
+      const roomCount = Number(req.body.roomCount);
+      if (!Number.isInteger(roomCount) || roomCount < 1 || roomCount > 10000) {
+        removeFiles(allFiles(req));
+        return res.status(400).json({ message: "Room count must be between 1 and 10,000." });
+      }
+
+      const activeBookings = hotel.bookings.filter((booking) => ROOM_HOLDING_STATUSES.includes(booking.status as typeof ROOM_HOLDING_STATUSES[number]));
+      const maxConcurrentBookings = new Map<number, number>();
+      for (const booking of activeBookings) {
+        const stay = parseStay(new Date(booking.checkIn).toISOString().slice(0, 10), new Date(booking.checkOut).toISOString().slice(0, 10));
+        for (const night of stay?.days ?? []) {
+          const key = night.start.getTime();
+          maxConcurrentBookings.set(key, (maxConcurrentBookings.get(key) ?? 0) + 1);
+        }
+      }
+
+      if ([...maxConcurrentBookings.values()].some((count) => count > roomCount)) {
+        removeFiles(allFiles(req));
+        return res.status(409).json({ message: "Room count cannot be lower than the number of active bookings on any night." });
+      }
     }
 
     hotel.set({ ...editableFields(req.body), lastUpdated: new Date() });

@@ -66,7 +66,7 @@ export default function EditHotel() {
           <label className="space-y-1 sm:col-span-2">Description<textarea name="description" rows={4} required defaultValue={hotel?.description} className={fieldClass} /></label>
           <label className="space-y-1">Price per night (USD)<input name="pricePerNight" type="number" min="0" step="0.01" required defaultValue={hotel?.pricePerNight} className={fieldClass} /></label>
           <label className="space-y-1">Star rating<input name="starRating" type="number" min="1" max="5" required defaultValue={hotel?.starRating} className={fieldClass} /></label>
-          {!hotelId && <label className="space-y-1">Rooms available per night<input name="roomCount" type="number" min="1" max="10000" required defaultValue="1" className={fieldClass} /></label>}
+          <label className="space-y-1">Rooms available per night<input name="roomCount" type="number" min="1" max="10000" required defaultValue={hotel?.roomCount ?? 1} className={fieldClass} /></label>
           <label className="space-y-1">Adult capacity<input name="adultCount" type="number" min="1" required defaultValue={hotel?.adultCount ?? 1} className={fieldClass} /></label>
           <label className="space-y-1">Child capacity<input name="childCount" type="number" min="0" required defaultValue={hotel?.childCount ?? 0} className={fieldClass} /></label>
           <label className="space-y-1 sm:col-span-2">Amenities (comma separated)<input name="facilities" required defaultValue={hotel?.facilities.join(", ")} className={fieldClass} placeholder="WiFi, Parking" /></label>
