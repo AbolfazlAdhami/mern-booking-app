@@ -6,12 +6,70 @@
   --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-ivory: #f3eee3;
-  --color-ink: #15231b;
-  --color-moss: #1d382b;
-  --color-clay: #a94826;
-  --color-saffron: #dd9a4a;
-  --color-stone: #6e756b;
+  /* Fixed colors for text and overlays on photography. */
+  --color-ivory: #faf6ed;
+  --color-ink: #102927;
+  --color-moss: #164743;
+  --color-saffron: #f0c47c;
+  --color-clay: #855519;
+  --color-stone: #505e59;
+}
+
+@theme inline {
+  --color-canvas: var(--booking-canvas);
+  --color-surface: var(--booking-surface);
+  --color-surface-secondary: var(--booking-surface-secondary);
+  --color-border: var(--booking-border);
+  --color-border-strong: var(--booking-border-strong);
+  --color-text-primary: var(--booking-text);
+  --color-text-secondary: var(--booking-text-secondary);
+  --color-primary: var(--booking-primary);
+  --color-primary-hover: var(--booking-primary-hover);
+  --color-on-primary: var(--booking-on-primary);
+  --color-accent: var(--booking-accent);
+  --color-success: var(--booking-success);
+  --color-error: var(--booking-error);
+}
+
+@layer base {
+  :root,
+  .theme-light,
+  .theme-dark {
+    --booking-canvas: light-dark(#f7f4ed, #101c1b);
+    --booking-surface: light-dark(#fffdf8, #172725);
+    --booking-surface-secondary: light-dark(#ede8dd, #223633);
+    --booking-border: light-dark(#ded8cb, #364c48);
+    --booking-border-strong: light-dark(#8c877c, #758b85);
+    --booking-text: light-dark(#183330, #f4efe4);
+    --booking-text-secondary: light-dark(#505e59, #b6c4bd);
+    --booking-primary: light-dark(#21615a, #93d4c4);
+    --booking-primary-hover: light-dark(#194b46, #b2e5d8);
+    --booking-on-primary: light-dark(#ffffff, #122e2a);
+    --booking-accent: light-dark(#855519, #eab976);
+    --booking-success: light-dark(#24643e, #9bd5ae);
+    --booking-error: light-dark(#a13639, #ffa8a8);
+  }
+
+  :root {
+    color-scheme: light dark;
+  }
+
+  .theme-light {
+    color-scheme: light;
+  }
+
+  .theme-dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas text-text-primary font-body;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--booking-primary);
+    outline-offset: 3px;
+  }
 }
 
 button {
