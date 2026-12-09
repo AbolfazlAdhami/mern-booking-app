@@ -2,24 +2,15 @@ import React, { useCallback, useContext, useState } from "react";
 import { useValidateTokenQuery } from "@/store/api";
 
 import Toast from "@/components/Toast";
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
 
-const STRIPE_PUB_KEY = import.meta.env.VITE_STRIPE_PUB_KEY || "";
-
-type ToastMessage = {
-  message: string;
-  type: "SUCCESS" | "ERROR";
-};
+import type { ToastMessage } from "@/types";
 
 type AppContext = {
   showToast: (toastMessage: ToastMessage) => void;
   isLoggedIn: boolean;
-  stripePromise: Promise<Stripe | null> | null;
 };
 
 const AppContext = React.createContext<AppContext | undefined>(undefined);
-
-const stripePromise = loadStripe(STRIPE_PUB_KEY);
 
 export const AppContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [toast, setToast] = useState<ToastMessage | undefined>(undefined);
@@ -35,7 +26,6 @@ export const AppContextProvider = ({ children }: { children: React.ReactNode }) 
           setToast(toastMessage);
         },
         isLoggedIn: isSuccess && !isError,
-        stripePromise,
       }}
     >
       {toast && <Toast key={toast.message} message={toast.message} type={toast.type} onClose={closeToast} />}

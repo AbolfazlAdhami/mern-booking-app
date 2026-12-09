@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 
+export interface LayoutProps {
+  children: React.ReactNode;
+  home?: boolean;
+}
+
+
 export type AuthShellProps = {
   imageSrc: string;
   imageAlt: string;

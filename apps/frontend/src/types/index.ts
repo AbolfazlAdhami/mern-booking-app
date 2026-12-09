@@ -12,3 +12,8 @@ export type SignInFormData = {
   email: string;
   password: string;
 };
+
+export type ToastMessage = {
+  message: string;
+  type: "SUCCESS" | "ERROR";
+};
