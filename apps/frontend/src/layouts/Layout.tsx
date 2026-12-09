@@ -5,17 +5,20 @@ import SearchBar from "../components/SearchBar";
 
 interface Props {
   children: React.ReactNode;
+  home?: boolean;
 }
 
-const Layout = ({ children }: Props) => {
+const Layout = ({ children, home = false }: Props) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <Hero />
-      <div className="container mx-auto px-4 sm:px-6">
-        <SearchBar />
-      </div>
-      <div className="container mx-auto px-4 sm:px-6 py-10 flex-1">{children}</div>
+      {home && <>
+        <Hero />
+        <div className="container mx-auto px-4 sm:px-6">
+          <SearchBar />
+        </div>
+      </>}
+      <main className="container mx-auto flex-1 px-4 py-10 sm:px-6">{children}</main>
       <Footer />
     </div>
   );

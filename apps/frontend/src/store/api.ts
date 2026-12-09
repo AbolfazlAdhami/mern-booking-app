@@ -1,6 +1,6 @@
 import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import type { AccessLogType, AuditLogType, BookingType, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, RegisterFormData, SearchParams, SignInFormData, UserType } from "@/types";
+import type { AccessLogType, AuditLogType, BookingType, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, UserType } from "@/types";
 import { axiosInstance } from "@/utils/axiosInstance";
 
 type ApiRequest = Pick<AxiosRequestConfig, "method" | "data" | "params"> & { url: string };
@@ -81,7 +81,7 @@ export const api = createApi({
       query: () => ({ url: "/api/users/me/avatar", method: "DELETE" }),
       invalidatesTags: (_result, error) => (error ? [] : ["User"]),
     }),
-    getHotels: builder.query<{ data: HotelType[]; metadata: { total: number } }, void>({
+    getHotels: builder.query<{ data: PublicHotel[]; metadata: { total: number } }, void>({
       query: () => ({ url: "/api/hotels" }),
       providesTags: ["Hotel"],
     }),
@@ -89,7 +89,7 @@ export const api = createApi({
       query: (params) => ({ url: "/api/hotels/search", params }),
       providesTags: ["Hotel"],
     }),
-    getHotelById: builder.query<HotelType, string>({
+    getHotelById: builder.query<PublicHotel, string>({
       query: (id) => ({ url: `/api/hotels/${id}` }),
       providesTags: ["Hotel"],
     }),

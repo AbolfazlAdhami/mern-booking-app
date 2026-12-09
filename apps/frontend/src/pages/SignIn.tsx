@@ -32,7 +32,8 @@ const SignIn = () => {
     if (result.error) return;
 
     showToast({ message: "Welcome back — you're signed in.", type: "SUCCESS" });
-    navigate(location.state?.from?.pathname || "/");
+    const from = location.state?.from;
+    navigate(from ? { pathname: from.pathname, search: from.search } : "/", { replace: true });
   });
   const errorMessage = error?.message;
 
@@ -161,6 +162,7 @@ const SignIn = () => {
         <p className="text-[12px] text-text-secondary">New to MernBooking?</p>
         <Link
           to="/register"
+          state={location.state}
           className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-accent transition hover:text-text-primary"
         >
           Create an account

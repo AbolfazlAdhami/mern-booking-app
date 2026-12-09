@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
@@ -15,6 +15,7 @@ const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-
 
 const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useAppContext();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -37,7 +38,8 @@ const Register = () => {
     if (result.error) return;
 
     showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });
-    navigate("/");
+    const from = location.state?.from;
+    navigate(from ? { pathname: from.pathname, search: from.search } : "/", { replace: true });
   });
   const errorMessage = error?.message;
 
@@ -245,6 +247,7 @@ const Register = () => {
         <p className="text-[12px] text-text-secondary">Already have an account?</p>
         <Link
           to="/sign-in"
+          state={location.state}
           className="group inline-flex items-center gap-2 font-label text-[9px] uppercase tracking-[0.22em] text-accent transition hover:text-text-primary"
         >
           Sign in instead

@@ -11,6 +11,7 @@ import { router as apiRouter } from "./routes";
 import { serverConfig, uploadsDirectory } from "./conf";
 
 const app = express();
+const frontendDirectory = path.join(__dirname, "../../frontend/dist");
 
 app.use(morgan("dev"));
 app.use(express.json());
@@ -23,7 +24,7 @@ app.use(
 );
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
-app.use(express.static(path.join(__dirname, "../../frontend/dist")));
+app.use(express.static(frontendDirectory));
 app.use("/uploads", express.static(uploadsDirectory));
 
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -45,6 +46,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 app.use("/api", apiRouter);
+app.get([
+  "/search", "/details/:hotelId", "/details/:hotelId/booking",
+  "/my-bookings", "/my-hotels", "/my-hotels/new", "/my-hotels/:hotelId/edit",
+  "/sign-in", "/register", "/admin",
+], (_req, res) => res.sendFile(path.join(frontendDirectory, "index.html")));
 app.use(notFoundHandler);
 app.use(errorHandler);
 

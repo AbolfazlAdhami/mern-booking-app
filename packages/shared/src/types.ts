@@ -50,8 +50,10 @@ export type BookingType = {
   rejectionReason?: string;
 };
 
+export type PublicHotel = Omit<HotelType, "bookings">;
+
 export type HotelSearchResponse = {
-  data: HotelType[];
+  data: PublicHotel[];
   pagination: {
     total: number;
     page: number;

@@ -1,38 +1,35 @@
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import Layout from "layouts/Layout";
-import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
-
-import Home from "pages/Home";
-import Register from "pages/Register";
-import SignIn from "pages/SignIn";
-import Admin from "pages/Admin";
 import AdminGuard from "components/AdminGuard";
+import RequireSession from "components/RequireSession";
+import Admin from "pages/Admin";
+import EditHotel from "pages/EditHotel";
+import Home from "pages/Home";
+import HotelBooking from "pages/HotelBooking";
+import HotelDetails from "pages/HotelDetails";
+import MyBookings from "pages/MyBookings";
+import MyHotels from "pages/MyHotels";
+import Register from "pages/Register";
+import Search from "pages/Search";
+import SignIn from "pages/SignIn";
 
-function App() {
+export default function App() {
   return (
     <Router>
       <Routes>
-        <Route
-          path="/"
-          element={
-            <Layout>
-              <Home />
-            </Layout>
-          }
-        />
+        <Route path="/" element={<Layout home><Home /></Layout>} />
+        <Route path="/search" element={<Layout><Search /></Layout>} />
+        <Route path="/details/:hotelId" element={<Layout><HotelDetails /></Layout>} />
+        <Route path="/details/:hotelId/booking" element={<Layout><RequireSession><HotelBooking /></RequireSession></Layout>} />
+        <Route path="/my-bookings" element={<Layout><RequireSession><MyBookings /></RequireSession></Layout>} />
+        <Route path="/my-hotels" element={<Layout><RequireSession><MyHotels /></RequireSession></Layout>} />
+        <Route path="/my-hotels/new" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
+        <Route path="/my-hotels/:hotelId/edit" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
         <Route path="/register" element={<Register />} />
         <Route path="/sign-in" element={<SignIn />} />
-        <Route
-          path="/admin"
-          element={
-            <AdminGuard>
-              <Admin />
-            </AdminGuard>
-          }
-        />
-        <Route path="*" element={<Navigate to={"/"} />} />
+        <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );
 }
-
-export default App;

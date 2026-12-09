@@ -17,7 +17,7 @@ router.get("/", getAllHotels);
 // Keep /search before /:id, otherwise "search" is treated as a hotel id.
 router.get("/search", searchHotels);
 
-router.get("/:id", [param("id").notEmpty().withMessage("Hotel ID is Required")], getHotelById);
+router.get("/:id", [param("id").isMongoId().withMessage("A valid hotel ID is required")], getHotelById);
 
 router.post("/:hotelId/bookings", verifyToken, bookingValidation, createBooking);
 

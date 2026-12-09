@@ -7,7 +7,6 @@ type SearchContext = {
   checkOut: Date;
   adultCount: number;
   childCount: number;
-  hotelId: string;
   saveSearchValues: (destination: string, checkIn: Date, checkOut: Date, adultCount: number, childCount: number) => void;
 };
 
@@ -22,8 +21,7 @@ export const SearchContextProvider = ({ children }: SearchContextProviderProps) 
   const [checkIn, setCheckIn] = useState<Date>(() => new Date(sessionStorage.getItem("checkIn") || new Date().toISOString()));
   const [checkOut, setCheckOut] = useState<Date>(() => new Date(sessionStorage.getItem("checkOut") || sessionStorage.getItem("cheOut") || new Date().toISOString()));
   const [adultCount, setAdultCount] = useState<number>(() => parseInt(sessionStorage.getItem("adultCount") || "1"));
-  const [childCount, setChildCount] = useState<number>(() => parseInt(sessionStorage.getItem("childCount") || "1"));
-  const [hotelId, setHotelId] = useState<string>(() => sessionStorage.getItem("hotelID") || "");
+  const [childCount, setChildCount] = useState<number>(() => parseInt(sessionStorage.getItem("childCount") || "0"));
 
   const saveSearchValues = (destination: string, checkIn: Date, checkOut: Date, adultCount: number, childCount: number) => {
     setDestination(destination);
@@ -32,22 +30,14 @@ export const SearchContextProvider = ({ children }: SearchContextProviderProps) 
     setAdultCount(adultCount);
     setChildCount(childCount);
 
-    if (hotelId) {
-      setHotelId(hotelId);
-    }
-
     sessionStorage.setItem("destination", destination);
     sessionStorage.setItem("checkIn", checkIn.toISOString());
     sessionStorage.setItem("checkOut", checkOut.toISOString());
     sessionStorage.setItem("adultCount", adultCount.toString());
     sessionStorage.setItem("childCount", childCount.toString());
-
-    if (hotelId) {
-      sessionStorage.setItem("hotelId", hotelId);
-    }
   };
 
-  return <SearchContext.Provider value={{ destination, checkIn, checkOut, adultCount, childCount, hotelId, saveSearchValues }}>{children}</SearchContext.Provider>;
+  return <SearchContext.Provider value={{ destination, checkIn, checkOut, adultCount, childCount, saveSearchValues }}>{children}</SearchContext.Provider>;
 };
 
 export const useSearchContext = () => {

@@ -4,6 +4,15 @@ import Hotel from "../models/hotel";
 import { HotelType } from "@mern-booking/shared";
 import { allFiles, filesFor, removeFiles, toPublicUrls } from "../utils/upload";
 
+const editableHotelFields = [
+  "name", "city", "country", "description", "type", "adultCount", "childCount",
+  "facilities", "pricePerNight", "starRating",
+] as const satisfies readonly (keyof HotelType)[];
+
+function editableFields(body: Record<string, unknown> = {}) {
+  return Object.fromEntries(editableHotelFields.filter((field) => Object.prototype.hasOwnProperty.call(body, field)).map((field) => [field, body[field]]));
+}
+
 export const createNewHotel = async (req: Request, res: Response) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -12,14 +21,13 @@ export const createNewHotel = async (req: Request, res: Response) => {
   }
 
   try {
-    const newHotel: HotelType = req.body;
-
-    newHotel.imageUrls = toPublicUrls(filesFor(req, "imageFiles"));
-    newHotel.videoUrls = toPublicUrls(filesFor(req, "videoFiles"));
-    newHotel.lastUpdated = new Date();
-    newHotel.userId = req.userId;
-
-    const hotel = new Hotel(newHotel);
+    const hotel = new Hotel({
+      ...editableFields(req.body),
+      imageUrls: toPublicUrls(filesFor(req, "imageFiles")),
+      videoUrls: toPublicUrls(filesFor(req, "videoFiles")),
+      lastUpdated: new Date(),
+      userId: req.userId,
+    });
     await hotel.save();
 
     return res.status(201).json(hotel);
@@ -69,14 +77,7 @@ export const updateHotelData = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Hotel not found" });
     }
 
-    const updates = { ...req.body };
-    delete updates._id;
-    delete updates.userId;
-    delete updates.bookings;
-    delete updates.imageUrls;
-    delete updates.videoUrls;
-
-    Object.assign(hotel, updates, { lastUpdated: new Date() });
+    hotel.set({ ...editableFields(req.body), lastUpdated: new Date() });
 
     // Keep existing media and append the newly uploaded files.
     hotel.imageUrls = [...hotel.imageUrls, ...toPublicUrls(filesFor(req, "imageFiles"))];
