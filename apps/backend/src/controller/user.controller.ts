@@ -42,7 +42,7 @@ export const createNewUser = async (req: Request, res: Response) => {
       secure: process.env.NODE_ENV === "production",
       maxAge: 86400000,
     });
-    return res.status(200).json({ message: "User registered Successfully" });
+    return res.status(200).json({ message: "User registered Successfully", userId: user.id });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Something went Wrong! try later." });

@@ -26,6 +26,7 @@ export default function MyHotels() {
           <div className="space-y-2">
             <h2 className="font-display text-3xl">{hotel.name}</h2>
             <p className="text-sm text-text-secondary">{hotel.city}, {hotel.country} · {formatPrice(hotel.pricePerNight)} / night</p>
+            <p className="text-sm text-text-secondary">{hotel.roomCount ?? 1} {(hotel.roomCount ?? 1) === 1 ? "room" : "rooms"} per night</p>
             <StayStatus status={hotel.status} />
             {hotel.status === "rejected" && hotel.rejectionReason && <p className="text-sm text-error">{hotel.rejectionReason}</p>}
           </div>

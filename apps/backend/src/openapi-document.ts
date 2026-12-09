@@ -236,8 +236,17 @@ const openApiDocument = {
                 enum: [
                   "pending",
                   "approved",
-                  "rejected"
+                  "rejected",
+                  "cancelled"
                 ]
+              },
+              payment: {
+                type: "object",
+                properties: {
+                  amount: { type: "integer", description: "Mock payment amount in cents." },
+                  currency: { type: "string", enum: ["USD"] },
+                  status: { type: "string", enum: ["paid", "refunded"] }
+                }
               },
               rejectionReason: {
                 type: "string"
@@ -606,50 +615,96 @@ const openApiDocument = {
           content: {
             "application/json": {
               schema: {
-                $ref: "#/components/schemas/BookingInput"
+                allOf: [
+                  { $ref: "#/components/schemas/BookingInput" },
+                  {
+                    type: "object",
+                    required: ["clientSecret", "paymentOutcome"],
+                    properties: {
+                      clientSecret: { type: "string" },
+                      paymentOutcome: { type: "string", enum: ["success", "declined"] }
+                    }
+                  }
+                ]
               }
             }
           }
         },
         responses: {
           "201": {
-            description: "Booking created with pending status."
+            description: "Booking created with pending status and a paid mock payment."
           },
           "401": {
             description: "Unauthorized."
           },
-          "404": {
-            description: "Hotel not found."
-          }
+          "200": { description: "Booking returned from a retry of the same payment quote." },
+          "400": { description: "Invalid booking or payment quote." },
+          "402": { description: "Simulated payment declined." },
+          "409": { description: "Availability, capacity, or price changed." }
+        }
+      }
+    },
+    "/hotels/{hotelId}/availability": {
+      get: {
+        tags: ["Hotels"],
+        summary: "Check rooms available for every night of a stay",
+        parameters: [
+          { name: "hotelId", in: "path", required: true, schema: { type: "string" } },
+          { name: "checkIn", in: "query", required: true, schema: { type: "string", format: "date" } },
+          { name: "checkOut", in: "query", required: true, schema: { type: "string", format: "date" } }
+        ],
+        responses: {
+          "200": {
+            description: "Rooms available across the whole stay, excluding the checkout night.",
+            content: { "application/json": { schema: { type: "object", properties: { roomsAvailable: { type: "integer" } } } } }
+          },
+          "400": { description: "Invalid hotel ID or date range." },
+          "404": { description: "Hotel not found." }
         }
       }
     },
     "/hotels/{hotelId}/bookings/payment-intent": {
       post: {
-        tags: [
-          "Hotels"
-        ],
-        summary: "Create booking payment intent (currently unimplemented)",
-        description: "The current route handler is empty and does not send a response. This endpoint is not usable until implemented.",
-        security: [
-          {
-            CookieAuth: []
-          }
-        ],
-        parameters: [
-          {
-            name: "hotelId",
-            in: "path",
-            required: true,
-            schema: {
-              type: "string"
+        tags: ["Hotels"],
+        summary: "Quote a mock payment for the selected stay",
+        security: [{ CookieAuth: [] }],
+        parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["checkIn", "checkOut"],
+                properties: {
+                  checkIn: { type: "string", format: "date" },
+                  checkOut: { type: "string", format: "date" }
+                }
+              }
             }
           }
-        ],
+        },
         responses: {
-          "501": {
-            description: "Payment intent is not implemented."
-          }
+          "200": {
+            description: "A 15-minute quote with the total cost in USD. The quote does not reserve a room.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    paymentIntentId: { type: "string" },
+                    clientSecret: { type: "string" },
+                    totalCost: { type: "number" },
+                    currency: { type: "string", enum: ["USD"] },
+                    nights: { type: "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { description: "Invalid hotel ID or date range." },
+          "401": { description: "Unauthorized." },
+          "409": { description: "The requested stay cannot be quoted." }
         }
       }
     },

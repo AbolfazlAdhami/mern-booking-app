@@ -25,13 +25,8 @@ const bookingValidation = [
     .toInt()
     .custom((totalCount, { req }) => totalCount === req.body.adultCount + req.body.childCount)
     .withMessage("Total guest count must equal adults plus children"),
-  body("checkIn").isISO8601({ strict: true }).withMessage("Check-in must be a valid date").toDate(),
-  body("checkOut")
-    .isISO8601({ strict: true })
-    .withMessage("Check-out must be a valid date")
-    .toDate()
-    .custom((checkOut, { req }) => checkOut > new Date(req.body.checkIn))
-    .withMessage("Check-out must be after check-in"),
+  body("clientSecret").isString().notEmpty().isLength({ max: 4096 }).withMessage("A mock payment quote is required"),
+  body("paymentOutcome").isIn(["success", "declined"]).withMessage("Choose a mock payment outcome"),
 ];
 
 const deleteBookingValidation = [
@@ -51,6 +46,7 @@ const createHotelValidation = [
     .bail()
     .isNumeric()
     .withMessage("Price per night must be a number"),
+  body("roomCount").optional().isInt({ min: 1, max: 10000 }).withMessage("Enter a room count between 1 and 10,000").toInt(),
   body("facilities").isArray({ min: 1 }).withMessage("At least one facility is required"),
 ];
 

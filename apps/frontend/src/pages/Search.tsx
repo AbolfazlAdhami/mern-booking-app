@@ -3,7 +3,7 @@ import SearchBar from "@/components/SearchBar";
 import StarRatingFilter from "@/components/StarRatingFilter";
 import QueryError from "@/components/QueryError";
 import { useSearchHotelsQuery } from "@/store/api";
-import { fieldClass, formatPrice, guestCount, secondaryClass, stayQuery } from "@/utils/stays";
+import { fieldClass, formatPrice, guestCount, secondaryClass, stayDates, stayQuery } from "@/utils/stays";
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
@@ -12,17 +12,22 @@ export default function Search() {
   const stars = params.getAll("stars").filter((star) => /^[1-5]$/.test(star));
   const price = params.get("maxPrice") || "";
   const sort = params.get("sortOption") || "";
+  const datesForSearch = stayDates(params);
   const search = useSearchHotelsQuery({
     destination,
+    ...datesForSearch,
     adultCount: String(guestCount(params.get("adultCount"), 1, 1)),
     childCount: String(guestCount(params.get("childCount"), 0, 0)),
     page: String(page),
     stars,
     maxPrice: price && Number.isFinite(Number(price)) && Number(price) >= 0 ? price : undefined,
     sortOption: sort,
-  });
+  }, { pollingInterval: 15000, refetchOnMountOrArgChange: true });
   const result = search.currentData;
-  const dates = stayQuery(params);
+  const linkParams = new URLSearchParams(params);
+  linkParams.set("checkIn", datesForSearch.checkIn);
+  linkParams.set("checkOut", datesForSearch.checkOut);
+  const dates = stayQuery(linkParams);
   const searchKey = [destination, dates].join("|");
 
   function updateParam(key: string, value: string) {
@@ -61,7 +66,7 @@ export default function Search() {
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 id="results-heading" className="font-display text-4xl tracking-tight sm:text-5xl">{destination ? `Stays in ${destination}` : "Explore stays"}</h1>
-              {result && <p className="mt-2 text-sm text-text-secondary" aria-live="polite">{result.pagination.total} {result.pagination.total === 1 ? "property" : "properties"} found</p>}
+              {result && <p className="mt-2 text-sm text-text-secondary" aria-live="polite">{result.pagination.total} {result.pagination.total === 1 ? "property" : "properties"} with availability</p>}
             </div>
             <label className="space-y-1 text-sm font-medium">
               <span className="block">Sort by</span>
@@ -73,11 +78,11 @@ export default function Search() {
               </select>
             </label>
           </header>
-          {search.isFetching && <p role="status">Loading stays…</p>}
-          {search.isError && <QueryError message="Could not load search results." retry={search.refetch} />}
+          {search.isFetching && !result && <p role="status">Loading stays…</p>}
+          {search.isError && <QueryError message={search.error?.message ?? "Could not load search results."} retry={search.refetch} />}
           {result?.data.length === 0 && !search.isFetching && (
             <p className="rounded-xl border border-border bg-surface p-6">
-              {result.pagination.total ? "There are no stays on this page." : "No stays match these filters. Try another destination or price range."}
+              {result.pagination.total ? "There are no stays on this page." : "No rooms match your dates and filters. Try different dates or adjust the filters."}
               {page > 1 && <button className="ml-2 font-semibold text-primary underline" onClick={() => updateParam("page", "")}>First page</button>}
             </p>
           )}

@@ -23,6 +23,7 @@ export const createNewHotel = async (req: Request, res: Response) => {
   try {
     const hotel = new Hotel({
       ...editableFields(req.body),
+      roomCount: req.body.roomCount,
       imageUrls: toPublicUrls(filesFor(req, "imageFiles")),
       videoUrls: toPublicUrls(filesFor(req, "videoFiles")),
       lastUpdated: new Date(),

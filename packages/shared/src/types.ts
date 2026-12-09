@@ -1,3 +1,5 @@
+export const MAX_STAY_NIGHTS = 90;
+
 export type UserRole = "user" | "admin";
 
 export type UserType = {
@@ -24,6 +26,7 @@ export type HotelType = {
   childCount: number;
   facilities: string[];
   pricePerNight: number;
+  roomCount?: number;
   starRating: number;
   imageUrls: string[];
   videoUrls: string[];
@@ -33,7 +36,17 @@ export type HotelType = {
   bookings: BookingType[];
 };
 
-export type BookingStatus = "pending" | "approved" | "rejected";
+export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export type MockPayment = {
+  amount: number;
+  currency: "USD";
+  status: "paid" | "refunded";
+};
+
+export type StayRange = { checkIn: string; checkOut: string };
+
+export type HotelAvailability = { roomsAvailable: number };
 
 export type BookingType = {
   _id: string;
@@ -47,6 +60,7 @@ export type BookingType = {
   checkOut: Date;
   totalCount: number;
   status: BookingStatus;
+  payment?: MockPayment;
   rejectionReason?: string;
 };
 
@@ -65,6 +79,8 @@ export type PaymentIntentResponse = {
   paymentIntentId: string;
   clientSecret: string;
   totalCost: number;
+  currency: "USD";
+  nights: number;
 };
 
 export type AuditLogType = {

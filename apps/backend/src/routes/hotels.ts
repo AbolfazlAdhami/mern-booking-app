@@ -6,6 +6,7 @@ import {
   getAllHotels,
   searchHotels,
   getHotelById,
+  getHotelAvailability,
   createBooking,
   paymentIntent,
 } from "../controller/hotel.controller";
@@ -16,6 +17,8 @@ router.get("/", getAllHotels);
 
 // Keep /search before /:id, otherwise "search" is treated as a hotel id.
 router.get("/search", searchHotels);
+
+router.get("/:hotelId/availability", getHotelAvailability);
 
 router.get("/:id", [param("id").isMongoId().withMessage("A valid hotel ID is required")], getHotelById);
 

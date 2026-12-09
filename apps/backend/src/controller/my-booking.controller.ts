@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
+import { ROOM_HOLDING_STATUSES } from "../utils/availability";
 import Hotel from "../models/hotel";
 import { HotelType } from "@mern-booking/shared";
 
@@ -49,10 +50,23 @@ export const deleteMyBooking = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Booking not found" });
     }
 
-    (hotel.bookings as unknown as { pull: (id: string) => void }).pull(bookingId);
-    await hotel.save();
-
-    return res.status(200).json({ message: "Booking deleted", bookingId });
+    if (booking.status === "cancelled") return res.json({ message: "Booking cancelled", bookingId });
+    const updated = await Hotel.updateOne(
+      { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: { $in: ROOM_HOLDING_STATUSES } } } },
+      {
+        $set: {
+          "bookings.$.status": "cancelled",
+          ...(booking.payment && { "bookings.$.payment.status": "refunded" }),
+        },
+      },
+    );
+    if (!updated.matchedCount) {
+      const cancelled = await Hotel.exists({
+        _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: "cancelled" } },
+      });
+      if (!cancelled) return res.status(409).json({ message: "This booking can no longer be cancelled." });
+    }
+    return res.json({ message: "Booking cancelled", bookingId });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Something went wrong!" });

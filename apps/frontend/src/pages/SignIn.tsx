@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useDispatch } from "react-redux";
 import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import AuthShell from "@/components/AuthShell";
-import { useLoginMutation } from "@/store/api";
+import { api, useLoginMutation } from "@/store/api";
 import { useAppContext } from "@/contexts/AppContext";
 import type { SignInFormData } from "@/types";
 
@@ -16,6 +17,7 @@ const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-
 const SignIn = () => {
   const { showToast } = useAppContext();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -30,6 +32,8 @@ const SignIn = () => {
   const onSubmit = handleSubmit(async (data) => {
     const result = await login(data);
     if (result.error) return;
+
+    dispatch(api.util.upsertQueryEntries([{ endpointName: "validateToken", arg: undefined, value: { userId: result.data.userId } }]));
 
     showToast({ message: "Welcome back — you're signed in.", type: "SUCCESS" });
     const from = location.state?.from;

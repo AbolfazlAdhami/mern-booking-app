@@ -104,37 +104,37 @@ export const getAdminBookings = async (req: Request, res: Response) => {
   }
 };
 
-export const approveBooking = async (req: Request, res: Response) => {
+async function moderateBooking(req: Request, res: Response, status: "approved" | "rejected") {
   try {
-    const hotel = await Hotel.findById(req.params.hotelId);
-    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
-    const booking = hotel.bookings.find((b) => b._id.toString() === req.params.bookingId);
+    const { hotelId, bookingId } = req.params;
+    const existing = await Hotel.findById(hotelId);
+    const booking = existing?.bookings.find((item) => item._id.toString() === bookingId);
     if (!booking) return res.status(404).json({ message: "Booking not found" });
-    booking.status = "approved";
-    booking.rejectionReason = undefined;
-    await hotel.save();
-    await logAction(req.userId, "approve_booking", "booking", booking._id.toString(), `${hotel.name}`);
-    return res.json({ hotel, booking });
-  } catch (error) {
-    return res.status(500).json({ message: "Something went wrong" });
-  }
-};
 
-export const rejectBooking = async (req: Request, res: Response) => {
-  try {
-    const hotel = await Hotel.findById(req.params.hotelId);
-    if (!hotel) return res.status(404).json({ message: "Hotel not found" });
-    const booking = hotel.bookings.find((b) => b._id.toString() === req.params.bookingId);
-    if (!booking) return res.status(404).json({ message: "Booking not found" });
-    booking.status = "rejected";
-    booking.rejectionReason = req.body?.reason;
-    await hotel.save();
-    await logAction(req.userId, "reject_booking", "booking", booking._id.toString(), req.body?.reason);
-    return res.json({ hotel, booking });
-  } catch (error) {
+    const rejected = status === "rejected";
+    const hotel = await Hotel.findOneAndUpdate(
+      { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, status: "pending" } } },
+      {
+        $set: {
+          "bookings.$.status": status,
+          ...(rejected && req.body?.reason && { "bookings.$.rejectionReason": req.body.reason }),
+          ...(rejected && booking.payment && { "bookings.$.payment.status": "refunded" }),
+        },
+      },
+      { returnDocument: "after" },
+    );
+    if (!hotel) return res.status(409).json({ message: "Only pending bookings can be reviewed." });
+
+    const action = rejected ? "reject_booking" : "approve_booking";
+    await logAction(req.userId, action, "booking", booking._id.toString(), rejected ? req.body?.reason : hotel.name);
+    return res.json({ hotel, booking: hotel.bookings.find((item) => item._id.toString() === bookingId) });
+  } catch {
     return res.status(500).json({ message: "Something went wrong" });
   }
-};
+}
+
+export const approveBooking = (req: Request, res: Response) => moderateBooking(req, res, "approved");
+export const rejectBooking = (req: Request, res: Response) => moderateBooking(req, res, "rejected");
 
 // ---------- Logs ----------
 export const getAuditLogs = async (_req: Request, res: Response) => {

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useDispatch } from "react-redux";
 import { ArrowUpRight, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import AuthShell from "@/components/AuthShell";
-import { useRegisterMutation } from "@/store/api";
+import { api, useRegisterMutation } from "@/store/api";
 import { useAppContext } from "@/contexts/AppContext";
 import type { RegisterFormData } from "@/types";
 
@@ -15,6 +16,7 @@ const errorClass = "mt-2 font-label text-[8px] uppercase tracking-[0.16em] text-
 
 const Register = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const location = useLocation();
   const { showToast } = useAppContext();
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +38,8 @@ const Register = () => {
   const onSubmit = handleSubmit(async ({ firstName, lastName, email, password }) => {
     const result = await registerUser({ firstName, lastName, email, password });
     if (result.error) return;
+
+    dispatch(api.util.upsertQueryEntries([{ endpointName: "validateToken", arg: undefined, value: { userId: result.data.userId } }]));
 
     showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });
     const from = location.state?.from;

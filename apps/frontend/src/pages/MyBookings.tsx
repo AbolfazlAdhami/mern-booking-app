@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import QueryError from "@/components/QueryError";
 import StayStatus from "@/components/StayStatus";
 import { useDeleteMyBookingMutation, useGetMyBookingsQuery } from "@/store/api";
-import { formatStayDate, primaryClass, secondaryClass } from "@/utils/stays";
+import { formatPrice, formatStayDate, primaryClass, secondaryClass } from "@/utils/stays";
 
 export default function MyBookings() {
   const bookings = useGetMyBookingsQuery(undefined, { refetchOnMountOrArgChange: true });
@@ -43,6 +43,7 @@ export default function MyBookings() {
             <p className="text-sm text-text-secondary">{hotel.city}, {hotel.country}</p>
             <p>{formatStayDate(booking.checkIn)} – {formatStayDate(booking.checkOut)}</p>
             <p className="text-sm text-text-secondary">{booking.adultCount} adults · {booking.childCount} children</p>
+            {booking.payment && <p className="text-sm text-text-secondary">Mock payment: {formatPrice(booking.payment.amount / 100)} · {booking.payment.status}</p>}
             {booking.status === "rejected" && booking.rejectionReason && <p className="text-sm text-error">{booking.rejectionReason}</p>}
           </div>
           <div className="space-y-3">
@@ -56,7 +57,7 @@ export default function MyBookings() {
                   <button type="button" className={secondaryClass} disabled={deletion.isLoading} onClick={() => setConfirmation(undefined)}>Keep booking</button>
                 </div>
               </div>
-            ) : booking.status !== "rejected" && (
+            ) : (booking.status === "pending" || booking.status === "approved") && (
               <button type="button" className={`block ${secondaryClass}`} disabled={deletion.isLoading} onClick={() => {
                 deletion.reset();
                 setConfirmation(booking._id);

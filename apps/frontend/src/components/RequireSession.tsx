@@ -6,7 +6,7 @@ export default function RequireSession({ children }: { children: React.ReactNode
   const location = useLocation();
   const session = useValidateTokenQuery();
 
-  if (session.isLoading) return <p role="status">Checking your session…</p>;
+  if (session.isLoading || (session.isFetching && !session.data)) return <p role="status">Checking your session…</p>;
   if (session.error && "status" in session.error && [400, 401, 403].includes(Number(session.error.status))) {
     return <Navigate to="/sign-in" state={{ from: location }} replace />;
   }
