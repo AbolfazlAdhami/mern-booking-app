@@ -11,10 +11,14 @@ const fromDay = (date: string) => new Date(`${date}T00:00:00`);
 const SearchBar = ({ params, compact = false }: { params?: URLSearchParams; compact?: boolean }) => {
   const navigate = useNavigate();
   const search = useSearchContext();
-  const initialDates = stayDates(params ?? new URLSearchParams({
-    checkIn: localDate(search.checkIn), checkOut: localDate(search.checkOut),
-  }));
-  const [destination, setDestination] = useState(params ? params.get("destination") ?? "" : search.destination);
+  const initialDates = stayDates(
+    params ??
+      new URLSearchParams({
+        checkIn: localDate(search.checkIn),
+        checkOut: localDate(search.checkOut),
+      }),
+  );
+  const [destination, setDestination] = useState(params ? (params.get("destination") ?? "") : search.destination);
   const [checkIn, setCheckIn] = useState(() => fromDay(initialDates.checkIn));
   const [checkOut, setCheckOut] = useState(() => fromDay(initialDates.checkOut));
   const [adultCount, setAdultCount] = useState(params ? guestCount(params.get("adultCount"), 1, 1) : search.adultCount);
@@ -50,7 +54,10 @@ const SearchBar = ({ params, compact = false }: { params?: URLSearchParams; comp
   maxDate.setFullYear(maxDate.getFullYear() + 1);
 
   return (
-    <form onSubmit={handleSubmit} className={`relative grid items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-lg shadow-ink/10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${compact ? "" : "-mt-8"}`}>
+    <form
+      onSubmit={handleSubmit}
+      className={`relative grid items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-lg shadow-ink/10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${compact ? "" : "-mt-8"}`}
+    >
       <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border-strong bg-canvas px-3 py-2">
         <MdTravelExplore size={22} aria-hidden="true" className="shrink-0 text-primary" />
         <input aria-label="Destination" placeholder="Where are you going?" className="min-w-0 w-full placeholder:text-text-secondary" value={destination} onChange={(event) => setDestination(event.target.value)} />
@@ -58,11 +65,27 @@ const SearchBar = ({ params, compact = false }: { params?: URLSearchParams; comp
       <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border-strong bg-canvas px-3 py-2">
         <label className="flex min-w-0 items-center gap-1 text-sm text-text-secondary">
           Adults:
-          <input className="w-full min-w-8 font-semibold text-text-primary" type="number" required min={1} max={20} value={Number.isFinite(adultCount) ? adultCount : ""} onChange={(event) => setAdultCount(parseInt(event.target.value))} />
+          <input
+            className="w-full min-w-8 font-semibold text-text-primary"
+            type="number"
+            required
+            min={1}
+            max={20}
+            value={Number.isFinite(adultCount) ? adultCount : ""}
+            onChange={(event) => setAdultCount(parseInt(event.target.value))}
+          />
         </label>
         <label className="flex min-w-0 items-center gap-1 text-sm text-text-secondary">
           Children:
-          <input className="w-full min-w-8 font-semibold text-text-primary" type="number" required min={0} max={20} value={Number.isFinite(childCount) ? childCount : ""} onChange={(event) => setChildCount(parseInt(event.target.value))} />
+          <input
+            className="w-full min-w-8 font-semibold text-text-primary"
+            type="number"
+            required
+            min={0}
+            max={20}
+            value={Number.isFinite(childCount) ? childCount : ""}
+            onChange={(event) => setChildCount(parseInt(event.target.value))}
+          />
         </label>
       </div>
       <div>

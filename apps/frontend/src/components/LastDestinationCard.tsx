@@ -13,7 +13,9 @@ export const LastDestinationCard = ({ hotel }: Props) => {
       </div>
       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink via-ink/80 to-transparent px-5 pt-12 pb-5 text-ivory">
         <span className="block font-display text-2xl leading-tight sm:text-3xl">{hotel.name}</span>
-        <span className="mt-1 block text-sm text-ivory/90">{hotel.city}, {hotel.country}</span>
+        <span className="mt-1 block text-sm text-ivory/90">
+          {hotel.city}, {hotel.country}
+        </span>
       </div>
     </Link>
   );

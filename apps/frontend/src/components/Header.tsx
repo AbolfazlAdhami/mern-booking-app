@@ -11,9 +11,7 @@ const Header = () => {
   const { data: user } = useGetCurrentUserQuery(undefined, { skip: !isLoggedIn });
   const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
 
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "";
+  const initials = user ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() : "";
 
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,19 +45,9 @@ const Header = () => {
                 title="Change avatar (JPEG/PNG, max 2 MB)"
                 disabled={isUploading}
               >
-                {user?.avatar ? (
-                  <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <span className="font-bold text-sm">{initials || "?"}</span>
-                )}
+                {user?.avatar ? <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" /> : <span className="font-bold text-sm">{initials || "?"}</span>}
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png"
-                className="hidden"
-                onChange={onFileChange}
-              />
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={onFileChange} />
               <SignOutButton />
             </>
           ) : (

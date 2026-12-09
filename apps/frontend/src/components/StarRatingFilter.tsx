@@ -1,9 +1,6 @@
-type Props = {
-  selectStars: string[];
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-};
+import type { StarRatingFilterProps } from "@/types/styles";
 
-const StarRatingFilter = ({ selectStars, onChange }: Props) => {
+const StarRatingFilter = ({ selectStars, onChange }: StarRatingFilterProps) => {
   return (
     <div className="border-b border-border pb-5">
       <h4 className="text-md font-semibold mb-2">Property Rating:</h4>

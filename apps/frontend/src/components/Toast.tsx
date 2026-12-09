@@ -1,12 +1,7 @@
 import { cn } from "@/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleCheckBig, X } from "lucide-react";
-
-type ToastProps = {
-  message: string;
-  type: "SUCCESS" | "ERROR";
-  onClose: () => void;
-};
+import type { ToastProps } from "@/types/styles";
 
 const ANIMATION_DURATION = 300;
 
@@ -41,7 +36,11 @@ const Toast = ({ message, type, onClose }: ToastProps) => {
     <button
       type="button"
       onClick={handleClose}
-      className={cn("fixed top-5 right-5 z-50 max-w-[calc(100vw-2.5rem)] rounded-lg border bg-surface motion-safe:transition motion-safe:duration-300 px-5 py-4 text-left shadow-xl", styles, visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0")}
+      className={cn(
+        "fixed top-5 right-5 z-50 max-w-[calc(100vw-2.5rem)] rounded-lg border bg-surface motion-safe:transition motion-safe:duration-300 px-5 py-4 text-left shadow-xl",
+        styles,
+        visible ? "translate-x-0 opacity-100" : "translate-x-full opacity-0",
+      )}
     >
       <div className="flex items-center gap-3">
         <span className="text-lg">{type === "SUCCESS" ? <CircleCheckBig /> : <X />}</span>
