@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useSearchContext } from "../contexts/SearchContext";
 import { MdTravelExplore } from "react-icons/md";
 import DatePicker from "react-datepicker";
@@ -15,8 +15,8 @@ const SearchBar = () => {
   const [adultCount, setAdultCount] = useState<number>(search.adultCount);
   const [childCount, setChildCount] = useState<number>(search.childCount);
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const handleSubmit = (e: React.SyntheticEvent) => {
+    e.preventDefault();
     search.saveSearchValues(destination, checkIn, checkOut, adultCount, childCount);
 
     navigate("/search");
@@ -55,7 +55,9 @@ const SearchBar = () => {
       <div>
         <DatePicker
           selected={checkIn}
-          onChange={(date: Date | null) => { if (date) setCheckIn(date); }}
+          onChange={(date: Date | null) => {
+            if (date) setCheckIn(date);
+          }}
           selectsStart
           startDate={checkIn}
           endDate={checkOut}
@@ -72,7 +74,9 @@ const SearchBar = () => {
       <div>
         <DatePicker
           selected={checkOut}
-          onChange={(date: Date | null) => { if (date) setCheckOut(date); }}
+          onChange={(date: Date | null) => {
+            if (date) setCheckOut(date);
+          }}
           selectsEnd
           startDate={checkIn}
           endDate={checkOut}
@@ -87,8 +91,12 @@ const SearchBar = () => {
         />
       </div>
       <div className="flex gap-1">
-        <button type="submit" className="flex-1 rounded-lg bg-primary px-3 py-2 font-semibold text-on-primary hover:bg-primary-hover">Search</button>
-        <button type="button" onClick={handleClear} className="rounded-lg border border-border-strong px-3 py-2 font-semibold hover:bg-surface-secondary">Clear</button>
+        <button type="submit" className="flex-1 rounded-lg bg-primary px-3 py-2 font-semibold text-on-primary hover:bg-primary-hover">
+          Search
+        </button>
+        <button type="button" onClick={handleClear} className="rounded-lg border border-border-strong px-3 py-2 font-semibold hover:bg-surface-secondary">
+          Clear
+        </button>
       </div>
     </form>
   );
