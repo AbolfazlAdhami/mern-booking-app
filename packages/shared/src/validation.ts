@@ -34,20 +34,21 @@ const deleteBookingValidation = [
   param("bookingId").isMongoId().withMessage("A valid booking ID is required"),
 ];
 
-const createHotelValidation = [
-  body("name").trim().notEmpty().withMessage("Name is required"),
-  body("city").trim().notEmpty().withMessage("City is required"),
-  body("country").trim().notEmpty().withMessage("Country is required"),
-  body("description").trim().notEmpty().withMessage("Description is required"),
-  body("type").trim().notEmpty().withMessage("Hotel type is required"),
-  body("pricePerNight")
-    .notEmpty()
-    .withMessage("Price per night is required")
-    .bail()
-    .isNumeric()
-    .withMessage("Price per night must be a number"),
-  body("roomCount").optional().isInt({ min: 1, max: 10000 }).withMessage("Enter a room count between 1 and 10,000").toInt(),
-  body("facilities").isArray({ min: 1 }).withMessage("At least one facility is required"),
-];
+function hotelValidation(partial = false) {
+  const field = (name: string) => partial ? body(name).optional() : body(name);
+  return [
+    ...["name", "city", "country", "description", "type"].map((name) =>
+      field(name).isString().bail().trim().notEmpty().withMessage(`${name} is required`)),
+    field("pricePerNight").isFloat({ min: 0, max: 1000000 }).withMessage("Price must be between 0 and 1,000,000").toFloat(),
+    field("adultCount").isInt({ min: 1, max: 100 }).withMessage("Adult capacity must be between 1 and 100").toInt(),
+    field("childCount").isInt({ min: 0, max: 100 }).withMessage("Child capacity must be between 0 and 100").toInt(),
+    field("starRating").isInt({ min: 1, max: 5 }).withMessage("Star rating must be between 1 and 5").toInt(),
+    body("roomCount").optional().isInt({ min: 1, max: 10000 }).withMessage("Room count must be between 1 and 10,000").toInt(),
+    field("facilities").isArray({ min: 1 }).withMessage("At least one facility is required"),
+    body("facilities.*").isString().bail().trim().notEmpty().withMessage("Amenities cannot be empty"),
+  ];
+}
+const createHotelValidation = hotelValidation();
+const updateHotelValidation = hotelValidation(true);
 
-export { registerValidation, loginValidation, bookingValidation, deleteBookingValidation, createHotelValidation };
+export { registerValidation, loginValidation, bookingValidation, deleteBookingValidation, createHotelValidation, updateHotelValidation };

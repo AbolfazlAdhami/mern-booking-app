@@ -28,6 +28,7 @@ export default function HotelBooking() {
   const [requestQuote, quoteRequest] = useCreatePaymentIntentMutation();
   const [checkout, setCheckout] = useState<{ guest: Guest; quote: PaymentIntentResponse }>();
   const [formError, setFormError] = useState("");
+  const [needsQuoteRefresh, setNeedsQuoteRefresh] = useState(false);
   const [guestDraft, setGuestDraft] = useState<Guest>();
   const [paymentOutcome, setPaymentOutcome] = useState<"success" | "declined">("success");
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ export default function HotelBooking() {
   }
 
   async function pay(paymentOutcome: "success" | "declined") {
-    if (!checkout || booking.isLoading) return;
+    if (!checkout || booking.isLoading || quoteRequest.isLoading || needsQuoteRefresh) return;
     setFormError("");
     const { guest, quote } = checkout;
     const result = await createBooking({
@@ -86,14 +87,29 @@ export default function HotelBooking() {
     });
     if (result.data) navigate("/my-bookings", { replace: true, state: { createdBooking: result.data._id } });
     else if (result.error) {
-      if ("status" in result.error && result.error.status === 409) {
-        setFormError("Availability changed while you were checking out. Review the updated room count and try again.");
+      if ("status" in result.error && (result.error.status === 409 || result.error.status === 400)) {
+        setNeedsQuoteRefresh(true);
+        setFormError("Your payment quote needs updating. Refresh the total, review any changes, then submit again.");
         void availability.refetch();
       } else if (paymentOutcome === "declined") {
         setFormError("The simulated payment was declined. Your booking was not submitted; you can try again.");
       } else {
         setFormError(result.error.message || "We could not submit your booking. Please try again.");
       }
+    }
+  }
+
+  async function refreshQuote() {
+    if (!checkout || quoteRequest.isLoading || booking.isLoading) return;
+    const result = await requestQuote({ hotelId, checkIn, checkOut });
+    void availability.refetch();
+    if (result.data) {
+      setCheckout({ ...checkout, quote: result.data });
+      setNeedsQuoteRefresh(false);
+      setFormError("");
+      booking.reset();
+    } else {
+      setFormError(result.error?.message || "Could not refresh the total. Please try again.");
     }
   }
 
@@ -187,7 +203,7 @@ export default function HotelBooking() {
                 <div className="mt-5 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
                   <div><p className="text-text-secondary">Stay</p><p className="mt-1 font-medium">{datesLabel}</p></div>
                   <div><p className="text-text-secondary">Guests</p><p className="mt-1 font-medium">{guestCountTotal} {guestCountTotal === 1 ? "guest" : "guests"}</p></div>
-                  <div><p className="text-text-secondary">Nightly rate</p><p className="mt-1 font-medium">{formatPrice(property.pricePerNight)} × {checkout.quote.nights} {checkout.quote.nights === 1 ? "night" : "nights"}</p></div>
+                  <div><p className="text-text-secondary">Nightly rate</p><p className="mt-1 font-medium">{formatPrice(checkout.quote.totalCost / checkout.quote.nights)} × {checkout.quote.nights} {checkout.quote.nights === 1 ? "night" : "nights"}</p></div>
                   <div><p className="text-text-secondary">Payment method</p><p className="mt-1 font-medium">Mock payment · No card required</p></div>
                 </div>
               </div>
@@ -196,6 +212,7 @@ export default function HotelBooking() {
                 <p className="mt-1 text-text-secondary">A successful mock payment submits your request. The host must approve it before your stay is confirmed.</p>
               </div>
               {formError && <QueryError message={formError} />}
+              {needsQuoteRefresh && <button type="button" className={`${primaryClass} min-h-12 w-full`} disabled={quoteRequest.isLoading} onClick={refreshQuote}>{quoteRequest.isLoading ? "Updating total…" : "Refresh total and availability"}</button>}
               {booking.error && !formError && <QueryError message={booking.error.message ?? "Could not submit your booking."} />}
               <div className="border-t border-border pt-5">
                 <h3 className="font-display text-xl">Guest contact</h3>
@@ -212,12 +229,12 @@ export default function HotelBooking() {
                 ))}
               </fieldset>
               <div className="space-y-3 border-t border-border pt-5">
-                <button type="submit" disabled={booking.isLoading || rooms === 0} className={`${primaryClass} min-h-14 w-full items-center px-5`}>
+                <button type="submit" disabled={booking.isLoading || quoteRequest.isLoading || needsQuoteRefresh || rooms === 0} className={`${primaryClass} min-h-14 w-full items-center px-5`}>
                   {booking.isLoading ? <><span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" />Submitting request…</> : rooms === 0 ? "Rooms no longer available" : paymentOutcome === "declined" ? "Try declined payment" : `Pay ${formatPrice(checkout.quote.totalCost)} & request stay`}
                 </button>
                 <p className="text-center text-xs leading-relaxed text-text-secondary">Demo checkout · No real payment is taken</p>
               </div>
-              <button type="button" disabled={booking.isLoading} onClick={() => { setCheckout(undefined); setFormError(""); booking.reset(); }} className="w-full py-2 text-sm font-semibold text-text-secondary underline decoration-border-strong underline-offset-4 hover:text-text-primary">Edit guest or stay details</button>
+              <button type="button" disabled={booking.isLoading || quoteRequest.isLoading} onClick={() => { setCheckout(undefined); setNeedsQuoteRefresh(false); setFormError(""); booking.reset(); }} className="w-full py-2 text-sm font-semibold text-text-secondary underline decoration-border-strong underline-offset-4 hover:text-text-primary">Edit guest or stay details</button>
             </section>
           )}
         </form>
@@ -238,7 +255,7 @@ export default function HotelBooking() {
               <div className="flex justify-between gap-4"><span className="text-text-secondary">Availability</span><span aria-live="polite" className={`text-right font-semibold ${rooms === 0 ? "text-error" : rooms ? "text-success" : "text-text-secondary"}`}>{roomsStatus}</span></div>
             </div>
             <div className="flex items-end justify-between gap-4">
-              <div><p className="text-sm text-text-secondary">{checkout ? "Total for your stay" : "Estimated stay total"}</p><p className="mt-1 text-xs text-text-secondary">{formatPrice(property.pricePerNight)} per night</p></div>
+              <div><p className="text-sm text-text-secondary">{checkout ? "Total for your stay" : "Estimated stay total"}</p><p className="mt-1 text-xs text-text-secondary">{formatPrice(checkout ? checkout.quote.totalCost / checkout.quote.nights : property.pricePerNight)} per night</p></div>
               <p className="font-display text-2xl">{formatPrice(checkout?.quote.totalCost ?? (validStay ? nights * property.pricePerNight : property.pricePerNight))}</p>
             </div>
             <p className="text-xs leading-relaxed text-text-secondary">Availability updates while you plan. Your room is secured only after the request is submitted.</p>

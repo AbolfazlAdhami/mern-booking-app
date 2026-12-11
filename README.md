@@ -159,3 +159,15 @@ npm run build -w @mern-booking/shared
 `npm run dev`, `npm run dev:backend`, `npm run build`, and `npm run typecheck`
 already build it first, so in practice you only need the command above after
 pulling changes.
+
+## Booking flow regression checks
+
+With Docker running, execute `bash scripts/tests/run-booking-flow.sh` from the
+repository root. This builds the app and runs API checks against a temporary
+MongoDB container on port 27028 and API on port 4180. The container is removed
+when the checks finish; the development database is not used.
+
+Checks cover hotel validation, room capacity changes racing with reservations,
+adjacent stays, payment decline and retries, expired quotes, price changes,
+quote refresh, cancellation, refunds, and approval. These are API checks;
+browser interactions are not automated by this script.

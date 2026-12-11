@@ -111,7 +111,7 @@ export const api = createApi({
     }),
     updateMyHotel: builder.mutation<HotelType, { hotelId: string; data: FormData }>({
       query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}`, method: "PUT", data }),
-      invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel"]),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel", "Availability"]),
     }),
     getMyBookings: builder.query<HotelType[], void>({
       query: () => ({ url: "/api/my-bookings" }),

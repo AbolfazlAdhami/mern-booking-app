@@ -61,3 +61,22 @@ export function roomsAvailable(stay: NonNullable<ReturnType<typeof parseStay>>) 
     ],
   };
 }
+
+// Occupancy can only increase at a check-in. Count active intervals at each
+// check-in to find peak occupancy without expanding every night.
+export function peakActiveBookings() {
+  const active = { $filter: {
+    input: { $ifNull: ["$bookings", []] }, as: "booking",
+    cond: { $in: ["$$booking.status", ROOM_HOLDING_STATUSES] },
+  } };
+  return { $ifNull: [{ $max: { $map: {
+    input: active, as: "start",
+    in: { $size: { $filter: {
+      input: active, as: "occupied",
+      cond: { $and: [
+        { $lte: ["$$occupied.checkIn", "$$start.checkIn"] },
+        { $gt: ["$$occupied.checkOut", "$$start.checkIn"] },
+      ] },
+    } } },
+  } } }, 0] };
+}
