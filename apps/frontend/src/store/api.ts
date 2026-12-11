@@ -69,6 +69,19 @@ export const api = createApi({
       query: () => ({ url: "/api/auth/logout", method: "POST" }),
       invalidatesTags: (_result, error) => (error ? [] : sessionTags),
     }),
+    updateProfile: builder.mutation<PublicUser, { firstName: string; lastName: string; email: string; currentPassword?: string }>({
+      query: (data) => ({ url: "/api/users/me", method: "PATCH", data }),
+      invalidatesTags: (_result, error) => error ? [] : ["User", "Auth", "AdminUsers"],
+    }),
+    changePassword: builder.mutation<MessageResponse, { currentPassword: string; newPassword: string; confirmPassword: string }>({
+      query: (data) => ({ url: "/api/users/me/password", method: "POST", data }),
+    }),
+    forgotPassword: builder.mutation<MessageResponse, { email: string }>({
+      query: (data) => ({ url: "/api/auth/forgot-password", method: "POST", data }),
+    }),
+    resetPassword: builder.mutation<MessageResponse, { token: string; newPassword: string; confirmPassword: string }>({
+      query: (data) => ({ url: "/api/auth/reset-password", method: "POST", data }),
+    }),
     uploadAvatar: builder.mutation<{ avatar: string; user: PublicUser }, File>({
       query: (file) => {
         const data = new FormData();
@@ -204,6 +217,10 @@ export const {
   useLoginMutation,
   useRegisterMutation,
   useLogoutMutation,
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
   useUploadAvatarMutation,
   useRemoveAvatarMutation,
   useGetHotelsQuery,

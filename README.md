@@ -229,3 +229,45 @@ confirmation. Prices come from the original payment record; legacy reservations
 without payments show a fallback. Details remain available if a property is
 hidden from public search. `GET /api/my-bookings/:hotelId/:bookingId` requires
 the signed-in guest to own the booking and excludes other guests' reservations.
+
+## Account settings and password recovery
+
+Open **Account** in the header to edit your name, email, and profile photo.
+Changing a sign-in email requires the current password and signs out other
+sessions. Existing booking guest details are preserved. Email addresses are
+normalized and uniquely indexed without case sensitivity; resolve duplicate
+legacy addresses before deploying if your database contains them.
+
+Changing a password requires the current password and matching new passwords.
+Passwords use at least 8 characters and at most 72 UTF-8 bytes. Successful
+changes sign out all devices and invalidate outstanding reset links. Legacy
+sessions remain valid until a password or sign-in email changes.
+
+**Forgot password?** on the sign-in page sends a single-use link that expires
+after 30 minutes. Known and unknown accounts receive the same response, requests
+are rate limited, and resends have a one-minute per-account cooldown. Only token
+hashes are stored in MongoDB. Reset tokens use URL fragments, so they are not
+included in HTTP access logs. Resetting a password also signs out all devices.
+
+For production delivery, set `SMTP_HOST`, `SMTP_PORT` (587 for STARTTLS, 465 for
+implicit TLS), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, and an HTTPS
+`FRONTEND_URL`. TLS is required for production SMTP. With no SMTP configured in
+development, messages are written to `apps/backend/.local/mail/*.json`, or
+`MAIL_OUTBOX_DIR`. Open the link in the message's text to test recovery; this
+private, gitignored directory is never served by the app. Production never falls
+back to the development outbox and reports recovery unavailable if SMTP is not
+configured. Email delivery failures are logged without tokens.
+
+The account APIs are `PATCH /api/users/me`, `POST /api/users/me/password`,
+`POST /api/auth/forgot-password`, and `POST /api/auth/reset-password`. Password
+forms submit `newPassword` and `confirmPassword`; password changes also require
+`currentPassword`. Authenticated requests check a session version in MongoDB,
+so old tokens cannot be used after credential changes. Per-IP request limits
+are process-local; use shared gateway limits when running multiple API instances.
+
+`bash scripts/tests/run-booking-flow.sh` also runs `account-flow.mjs`, testing
+profile ownership/validation, duplicate emails, password changes, reset expiry
+and reuse, concurrent reset attempts, session revocation, and a local SMTP
+capture server. Tests explicitly disable external SMTP delivery and use a
+private temporary mail outbox. Backend builds clean old compiled files before
+compiling, preventing renamed middleware from shadowing current code.

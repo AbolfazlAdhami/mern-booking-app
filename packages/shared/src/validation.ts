@@ -3,12 +3,12 @@ import { body, param } from "express-validator";
 const registerValidation = [
   body("firstName").trim().notEmpty().withMessage("First name is required"),
   body("lastName").trim().notEmpty().withMessage("Last name is required"),
-  body("email").trim().isEmail().withMessage("A valid email is required"),
-  body("password").isLength({ min: 8 }).withMessage("Password must be at least 8 characters"),
+  body("email").trim().isEmail().withMessage("A valid email is required").toLowerCase(),
+  body("password").isString().bail().isLength({ min: 8 }).withMessage("Password must be at least 8 characters").custom((value: string) => Buffer.byteLength(value, "utf8") <= 72).withMessage("Password must be at most 72 UTF-8 bytes"),
 ];
 
 const loginValidation = [
-  body("email").trim().isEmail().withMessage("A valid email is required"),
+  body("email").trim().isEmail().withMessage("A valid email is required").toLowerCase(),
   body("password").notEmpty().withMessage("Password is required"),
 ];
 
@@ -16,7 +16,7 @@ const bookingValidation = [
   param("hotelId").isMongoId().withMessage("A valid hotel ID is required"),
   body("firstName").trim().notEmpty().withMessage("First name is required"),
   body("lastName").trim().notEmpty().withMessage("Last name is required"),
-  body("email").trim().isEmail().withMessage("A valid email is required"),
+  body("email").trim().isEmail().withMessage("A valid email is required").toLowerCase(),
   body("adultCount").isInt({ min: 1 }).withMessage("At least one adult is required").toInt(),
   body("childCount").isInt({ min: 0 }).withMessage("Child count must be a non-negative integer").toInt(),
   body("totalCount")

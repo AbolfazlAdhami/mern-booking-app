@@ -19,6 +19,12 @@ export PUBLIC_BASE_URL=http://127.0.0.1:4180
 export JWT_SECRET_KEY=local-isolated-booking-flow-check
 export NODE_ENV=development
 export PORT=4180
+export FRONTEND_URL=http://127.0.0.1:4180
+export SMTP_HOST=
+export SMTP_USER=
+export SMTP_PASSWORD=
+export MAIL_FROM=
+export MAIL_OUTBOX_DIR="$test_dir/mail"
 VITE_API_URL= NODE_ENV=production npm run build
 node apps/backend/dist/scripts/seed.js
 docker exec "$container" mongosh booking-flow --quiet --eval 'db.users.updateOne({email:"demo@booking.dev"},{$set:{role:"admin"}})' >/dev/null
@@ -29,4 +35,5 @@ for attempt in {1..20}; do
   sleep 1
 done
 node scripts/tests/booking-flow.mjs
+node scripts/tests/account-flow.mjs
 

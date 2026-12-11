@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import User from "../models/user";
-import jwt from "jsonwebtoken";
+import { setSessionCookie } from "../utils/session";
 import { validationResult } from "express-validator";
 import { publicBaseUrl, uploadsDirectory } from "../conf";
 import { removeLocalUpload } from "../utils/upload";
@@ -25,7 +25,7 @@ export const createNewUser = async (req: Request, res: Response) => {
   }
 
   try {
-    let user = await User.findOne({ email: req.body.email });
+    let user = await User.findOne({ email: req.body.email }).collation({ locale: "en", strength: 2 });
 
     if (user) return res.status(400).json({ message: "User already exists" });
 
@@ -33,15 +33,7 @@ export const createNewUser = async (req: Request, res: Response) => {
     user = new User({ firstName, lastName, email, password, role: "user" });
     await user.save();
 
-    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET_KEY as string, {
-      expiresIn: "1d",
-    });
-
-    res.cookie("auth_token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 86400000,
-    });
+    setSessionCookie(res, user);
     return res.status(200).json({ message: "User registered Successfully", userId: user.id });
   } catch (error) {
     console.error(error);

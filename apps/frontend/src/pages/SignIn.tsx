@@ -71,6 +71,7 @@ const SignIn = () => {
         </p>
       </div>
 
+      {location.state?.accountMessage && <p role="status" className="mt-5 rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success">{location.state.accountMessage}</p>}
       <form className="auth-rise auth-delay-3 mt-9 space-y-6" onSubmit={onSubmit} noValidate>
         <div>
           <label className={labelClass} htmlFor="signin-email">
@@ -132,6 +133,8 @@ const SignIn = () => {
           </div>
           {errors.password && <p className={errorClass}>{errors.password.message}</p>}
         </div>
+
+        <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">Forgot password?</Link>
 
         <div aria-live="polite">
           {errorMessage && (

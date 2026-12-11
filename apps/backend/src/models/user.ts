@@ -2,14 +2,28 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { UserType } from "@mern-booking/shared";
 
-const userSchema = new mongoose.Schema<UserType>({
-  email: { type: String, required: true },
+type AccountRecord = UserType & {
+  sessionVersion?: number;
+  resetTokenHash?: string;
+  resetTokenExpiresAt?: Date;
+  resetTokenIssuedAt?: Date;
+};
+const userSchema = new mongoose.Schema<AccountRecord>({
+  email: { type: String, required: true, trim: true, lowercase: true },
   password: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
   role: { type: String, enum: ["user", "admin"], default: "user", required: true },
   avatar: { type: String },
+  sessionVersion: { type: Number, default: 0, select: false },
+  resetTokenHash: { type: String, select: false },
+  resetTokenExpiresAt: { type: Date, select: false },
+  resetTokenIssuedAt: { type: Date, select: false },
 });
+
+userSchema.index({ email: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+
+userSchema.index({ resetTokenHash: 1 }, { sparse: true });
 
 userSchema.pre("save", async function () {
   if (this.isModified("password")) {
@@ -17,6 +31,6 @@ userSchema.pre("save", async function () {
   }
 });
 
-const User = mongoose.model<UserType>("User", userSchema);
+const User = mongoose.model<AccountRecord>("User", userSchema);
 
 export default User;

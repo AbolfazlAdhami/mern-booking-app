@@ -49,7 +49,7 @@ app.use("/api", apiRouter);
 app.get([
   "/search", "/details/:hotelId", "/details/:hotelId/booking",
   "/my-bookings/:hotelId/:bookingId", "/host-bookings", "/my-bookings", "/my-hotels", "/my-hotels/new", "/my-hotels/:hotelId/edit",
-  "/sign-in", "/register", "/admin",
+  "/account", "/forgot-password", "/reset-password", "/sign-in", "/register", "/admin",
 ], (_req, res) => res.sendFile(path.join(frontendDirectory, "index.html")));
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -258,6 +258,31 @@ const openApiDocument = {
     }
   },
   paths: {
+    "/auth/forgot-password": {
+      post: {
+        tags: ["Auth"], summary: "Request a password reset email",
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["email"], properties: { email: { type: "string", format: "email" } } } } } },
+        responses: {
+          "200": { description: "Same generic message for known and unknown emails; reset links expire after 30 minutes." },
+          "400": { description: "Invalid email." }, "429": { description: "Too many requests." },
+          "503": { description: "Password recovery is not available." }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      post: {
+        tags: ["Auth"], summary: "Use a single-use reset token to change a password and revoke sessions",
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["token", "newPassword", "confirmPassword"], properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" }, newPassword: { type: "string", format: "password", minLength: 8 }, confirmPassword: { type: "string", format: "password" } } } } } },
+        responses: { "200": { description: "Password reset; sign in again." }, "400": { description: "Invalid/expired/used token or invalid password." }, "429": { description: "Too many attempts." } }
+      }
+    },
+    "/users/me/password": {
+      post: {
+        tags: ["Users"], summary: "Change the signed-in user's password and revoke all sessions", security: [{ CookieAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["currentPassword", "newPassword", "confirmPassword"], properties: { currentPassword: { type: "string", format: "password" }, newPassword: { type: "string", format: "password", minLength: 8 }, confirmPassword: { type: "string", format: "password" } } } } } },
+        responses: { "200": { description: "Password changed; sign in again." }, "400": { description: "Incorrect current password or invalid new password." }, "401": { description: "Sign in required." }, "409": { description: "Account credentials changed concurrently." }, "429": { description: "Too many attempts." } }
+      }
+    },
     "/auth/login": {
       post: {
         tags: [
@@ -353,6 +378,11 @@ const openApiDocument = {
       }
     },
     "/users/me": {
+      patch: {
+        tags: ["Users"], summary: "Update the signed-in user's profile", security: [{ CookieAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", properties: { firstName: { type: "string", maxLength: 100 }, lastName: { type: "string", maxLength: 100 }, email: { type: "string", format: "email" }, currentPassword: { type: "string", format: "password", description: "Required when changing email." } } } } } },
+        responses: { "200": { description: "Updated public profile. Email changes renew this session and revoke other sessions." }, "400": { description: "Invalid fields or incorrect current password." }, "401": { description: "Sign in required." }, "409": { description: "Email already in use or credentials changed concurrently." }, "429": { description: "Too many attempts." } }
+      },
       get: {
         tags: [
           "Users"
