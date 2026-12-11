@@ -113,6 +113,10 @@ export const api = createApi({
       query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}`, method: "PUT", data }),
       invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel", "Availability"]),
     }),
+    resubmitHotel: builder.mutation<HotelType, string>({
+      query: (hotelId) => ({ url: `/api/my-hotels/${hotelId}/resubmit`, method: "PATCH" }),
+      invalidatesTags: ["MyHotels", "AdminHotels", "Hotel", "Availability", "AuditLogs"],
+    }),
     getHostBookings: builder.query<HotelBookingRecord[], void>({
       query: () => ({ url: "/api/my-hotels/bookings" }),
       providesTags: ["HostBookings"],
@@ -206,6 +210,7 @@ export const {
   useGetMyHotelByIdQuery,
   useAddMyHotelMutation,
   useUpdateMyHotelMutation,
+  useResubmitHotelMutation,
   useGetHostBookingsQuery,
   useReviewHostBookingMutation,
   useGetMyBookingsQuery,

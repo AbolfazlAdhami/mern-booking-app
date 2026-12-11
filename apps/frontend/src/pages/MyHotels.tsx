@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QueryError from "@/components/QueryError";
 import StayStatus from "@/components/StayStatus";
-import { useGetMyHotelsQuery } from "@/store/api";
+import { useGetMyHotelsQuery, useResubmitHotelMutation } from "@/store/api";
 import { formatPrice, primaryClass, secondaryClass } from "@/utils/stays";
 
 export default function MyHotels() {
   const hotels = useGetMyHotelsQuery(undefined, { refetchOnMountOrArgChange: true });
   const location = useLocation();
+  const [resubmit, submission] = useResubmitHotelMutation();
+  const [notice, setNotice] = useState("");
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
@@ -15,6 +18,8 @@ export default function MyHotels() {
         <Link to="/my-hotels/new" className={primaryClass}>Add a hotel</Link>
       </header>
       {location.state?.saved && <p role="status" className="rounded-lg bg-success/10 p-4 text-success">{location.state.saved}</p>}
+      {notice && <p role="status" className="rounded-lg bg-success/10 p-4 text-success">{notice}</p>}
+      {submission.error && <QueryError message={submission.error.message || "Could not resubmit the hotel."} />}
       {hotels.isLoading && <p role="status">Loading your hotels…</p>}
       {hotels.isError && <QueryError message={hotels.error?.message ?? "Could not load your hotels."} retry={hotels.refetch} />}
       {hotels.currentData?.length === 0 && <p className="rounded-xl border border-border bg-surface p-6">You have no hotel listings yet.</p>}
@@ -31,6 +36,10 @@ export default function MyHotels() {
             {hotel.status === "rejected" && hotel.rejectionReason && <p className="text-sm text-error">{hotel.rejectionReason}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
+            {hotel.status === "rejected" && <button type="button" className={primaryClass} disabled={submission.isLoading} onClick={async () => {
+              const result = await resubmit(hotel._id);
+              if (result.data) setNotice(`${hotel.name} was resubmitted for review. It will be visible after approval.`);
+            }}>{submission.isLoading && submission.originalArgs === hotel._id ? "Submitting…" : "Resubmit for review"}</button>}
             <Link to={`/host-bookings?hotelId=${hotel._id}`} className={secondaryClass}>Reservations</Link>
             <Link to={`/my-hotels/${hotel._id}/edit`} className={secondaryClass}>Edit hotel</Link>
             {hotel.status === "approved" && <Link to={`/details/${hotel._id}`} className={secondaryClass}>View listing</Link>}

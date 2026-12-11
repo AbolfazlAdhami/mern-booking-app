@@ -186,3 +186,27 @@ and `hotelId` filters). Decisions use
 Every decision checks hotel ownership and the pending status atomically;
 admins retain their existing review endpoints. The booking regression script
 also checks host ownership, refunds, and competing host/admin decisions.
+
+## Hotel photos and review resubmission
+
+The hotel editor previews existing and newly selected photos. Use the arrow
+buttons to reorder photos, **Make cover** to move a photo first, and **Remove**
+to remove it from the listing. Save to apply changes or reset photo changes
+before saving. Removed photos are detached from the listing; existing files
+are retained because seed and legacy uploads may be shared.
+
+For API updates, `photoOrder` is a JSON array of existing photo URLs and
+`new:0`, `new:1`, etc., referencing the accompanying `imageFiles` in upload
+order. Include `originalPhotoUrls`, the original URL array, to detect stale
+edits. Omitted photos are removed; all uploaded photos must appear exactly
+once. Without `photoOrder`, uploads append as before.
+
+Rejected hotels show **Resubmit for review** in My Hotels. Save any corrections
+first, then resubmit. `PATCH /api/my-hotels/:hotelId/resubmit` only accepts owned,
+rejected hotels, returns them to pending, and clears the old rejection reason.
+Admin approval is still required for public visibility.
+
+Hotel details display photos in cover order with swipe scrolling, thumbnails,
+previous/next controls, arrow-key navigation, and a full-size viewer that closes
+with Escape. Empty collections display a placeholder. The regression script
+covers photo references, stale edits, uploads/removal, ownership and resubmission.

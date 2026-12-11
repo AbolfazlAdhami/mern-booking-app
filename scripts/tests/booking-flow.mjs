@@ -249,3 +249,65 @@ assert.equal(cancelledHostView.booking.payment.status, "refunded");
 expect(await hostReview(first, cancelRace._id, "approve"), 409);
 expect(await hostReview(first, cancelRace._id, "reject"), 409);
 console.log("Passed: host-only reservations, filtering, validation, approval, rejection reason/refund, guest status, audit trail, competing decisions, and cancellation race.");
+
+// Photo uploads, ordering, removal and ownership, including stale editor protection.
+async function multipart(path, account, fields, count = 0) {
+  const body = new FormData();
+  for (const [key, value] of Object.entries(fields)) body.set(key, typeof value === "string" ? value : JSON.stringify(value));
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
+  for (let index = 0; index < count; index++) body.append("imageFiles", new Blob([png], { type: "image/png" }), `photo-${index}.png`);
+  const response = await fetch(base + path, { method: path === "/api/my-hotels" ? "POST" : "PUT", headers: { cookie: account.cookie }, body });
+  return { status: response.status, data: await response.json() };
+}
+const photoHotel = expect(await multipart("/api/my-hotels", first, { name: "Photo test", city: "Gallerytown", country: "Ireland", description: "Photo fixture", type: "Hotel", facilities: ["WiFi"], adultCount: "2", childCount: "0", roomCount: "1", starRating: "3", pricePerNight: "100" }, 3), 201);
+const photoPath = "/api/my-hotels/" + photoHotel._id;
+const [photoA, photoB, photoC] = photoHotel.imageUrls;
+assert.equal(photoHotel.imageUrls.length, 3);
+const photoUpdate = (account, photoOrder, originalPhotoUrls) => request(photoPath, { method: "PUT", cookie: account.cookie, data: { photoOrder, originalPhotoUrls } });
+expect(await photoUpdate(otherHost, [photoA], photoHotel.imageUrls), 404);
+expect(await photoUpdate(first, [hotel.imageUrls[0]], photoHotel.imageUrls), 400);
+expect(await photoUpdate(first, [photoA, photoA], photoHotel.imageUrls), 400);
+expect(await photoUpdate(first, ["new:99"], photoHotel.imageUrls), 400);
+expect(await request(photoPath, { method: "PUT", cookie: first.cookie, data: { photoOrder: "invalid JSON" } }), 400);
+const ordered = expect(await photoUpdate(first, [photoC, photoA, photoB], photoHotel.imageUrls), 200);
+assert.deepEqual(ordered.imageUrls, [photoC, photoA, photoB]);
+expect(await photoUpdate(first, [photoB], photoHotel.imageUrls), 409);
+const removedPhoto = expect(await photoUpdate(first, [photoC, photoB], ordered.imageUrls), 200);
+assert.deepEqual(removedPhoto.imageUrls, [photoC, photoB]);
+const mixed = expect(await multipart(photoPath, first, { photoOrder: ["new:0", photoB, photoC], originalPhotoUrls: removedPhoto.imageUrls }, 1), 200);
+assert.equal(mixed.imageUrls.length, 3);
+assert.notEqual(mixed.imageUrls[0], photoC);
+assert.deepEqual(mixed.imageUrls.slice(1), [photoB, photoC]);
+expect(await multipart(photoPath, first, { photoOrder: mixed.imageUrls, originalPhotoUrls: mixed.imageUrls }, 1), 400);
+const cleared = expect(await photoUpdate(first, [], mixed.imageUrls), 200);
+assert.deepEqual(cleared.imageUrls, []);
+const appended = expect(await multipart(photoPath, first, {}, 2), 200);
+assert.equal(appended.imageUrls.length, 2);
+console.log("Passed: uploaded photo ordering, cover selection, removal, empty collections, foreign/duplicate references, stale edit protection, and new uploads.");
+
+// Rejected hotels can return to review, but cannot publish themselves.
+const resubmitPath = photoPath + "/resubmit";
+expect(await request(resubmitPath, { method: "PATCH" }), 401);
+expect(await request(resubmitPath, { method: "PATCH", cookie: otherHost.cookie }), 404);
+expect(await request(resubmitPath, { method: "PATCH", cookie: first.cookie }), 409);
+expect(await request("/api/admin/hotels/" + photoHotel._id + "/reject", { method: "PATCH", cookie: admin.cookie, data: { reason: "Update the photos" } }), 200);
+expect(await request(photoPath, { method: "PUT", cookie: first.cookie, data: { description: "Updated for review", status: "approved" } }), 200);
+const rejectedListing = expect(await request(photoPath, { cookie: first.cookie }), 200);
+assert.equal(rejectedListing.status, "rejected");
+const resubmissions = await Promise.all([request(resubmitPath, { method: "PATCH", cookie: first.cookie }), request(resubmitPath, { method: "PATCH", cookie: first.cookie })]);
+assert.deepEqual(resubmissions.map((item) => item.status).sort(), [200, 409]);
+const submitted = resubmissions.find((item) => item.status === 200).data;
+assert.equal(submitted.status, "pending");
+assert.ok(!submitted.rejectionReason);
+assert.deepEqual(submitted.imageUrls, appended.imageUrls);
+expect(await request("/api/hotels/" + photoHotel._id), 404);
+assert.equal(expect(await request("/api/hotels/search?destination=Gallerytown"), 200).pagination.total, 0);
+const queue = expect(await request("/api/admin/hotels?status=pending", { cookie: admin.cookie }), 200);
+assert.ok(queue.some((item) => item._id === photoHotel._id));
+expect(await request("/api/admin/hotels/" + photoHotel._id + "/approve", { method: "PATCH", cookie: admin.cookie }), 200);
+const publicPhotos = expect(await request("/api/hotels/" + photoHotel._id), 200);
+assert.deepEqual(publicPhotos.imageUrls, appended.imageUrls);
+expect(await request(resubmitPath, { method: "PATCH", cookie: first.cookie }), 409);
+const resubmitLog = expect(await request("/api/admin/audit-logs", { cookie: admin.cookie }), 200);
+assert.ok(resubmitLog.some((item) => item.action === "resubmit_hotel" && item.targetId === photoHotel._id));
+console.log("Passed: owner-only rejected listing resubmission, concurrent requests, cleared reason, admin review queue, unpublished pending listing, and approval.");

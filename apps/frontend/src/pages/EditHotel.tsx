@@ -1,11 +1,17 @@
 import { skipToken } from "@reduxjs/toolkit/query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
+import HotelPhotoEditor, { type PhotoDraft } from "@/components/HotelPhotoEditor";
 import QueryError from "@/components/QueryError";
 import { useAddMyHotelMutation, useGetMyHotelByIdQuery, useUpdateMyHotelMutation } from "@/store/api";
 import { fieldClass, primaryClass } from "@/utils/stays";
 
 export default function EditHotel() {
+  const { hotelId } = useParams();
+  return <HotelEditor key={hotelId ?? "new"} />;
+}
+
+function HotelEditor() {
   const { hotelId } = useParams();
   const navigate = useNavigate();
   const hotelQuery = useGetMyHotelByIdQuery(hotelId ?? skipToken);
@@ -13,6 +19,9 @@ export default function EditHotel() {
   const [update, editing] = useUpdateMyHotelMutation();
   const [formError, setFormError] = useState("");
   const hotel = hotelQuery.currentData;
+  const [photoDraft, setPhotoDraft] = useState<PhotoDraft[]>();
+  const [photoBaseline, setPhotoBaseline] = useState<string[]>();
+  const photos = photoDraft ?? (hotel?.imageUrls ?? []).map((url) => ({ id: url, source: url }));
   const saving = creation.isLoading || editing.isLoading;
 
   if (hotelId && hotelQuery.isLoading) return <p role="status">Loading your hotel…</p>;
@@ -23,6 +32,16 @@ export default function EditHotel() {
     setFormError("");
     if (saving) return;
     const data = new FormData(event.currentTarget);
+    let uploadIndex = 0;
+    const photoOrder = photos.map((photo) => {
+      if (typeof photo.source === "string") return photo.source;
+      data.append("imageFiles", photo.source);
+      return `new:${uploadIndex++}`;
+    });
+    if (hotelId) {
+      data.set("photoOrder", JSON.stringify(photoOrder));
+      data.set("originalPhotoUrls", JSON.stringify(photoBaseline ?? hotel?.imageUrls ?? []));
+    }
     for (const field of ["name", "city", "country", "type", "description"]) {
       const value = String(data.get(field)).trim();
       if (!value) {
@@ -70,10 +89,12 @@ export default function EditHotel() {
           <label className="space-y-1">Adult capacity<input name="adultCount" type="number" min="1" required defaultValue={hotel?.adultCount ?? 1} className={fieldClass} /></label>
           <label className="space-y-1">Child capacity<input name="childCount" type="number" min="0" required defaultValue={hotel?.childCount ?? 0} className={fieldClass} /></label>
           <label className="space-y-1 sm:col-span-2">Amenities (comma separated)<input name="facilities" required defaultValue={hotel?.facilities.join(", ")} className={fieldClass} placeholder="WiFi, Parking" /></label>
-          <label className="space-y-1">Photos<input name="imageFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className={fieldClass} /></label>
           <label className="space-y-1">Videos<input name="videoFiles" type="file" multiple accept="video/mp4,video/webm,video/quicktime,video/ogg" className={fieldClass} /></label>
         </fieldset>
-        {hotelId && <p className="text-sm text-text-secondary">New uploads are added to the existing photos and videos.</p>}
+        <HotelPhotoEditor key={hotelId ?? "new"} photos={photos} onChange={(next) => { setPhotoDraft(next); setPhotoBaseline((current) => current ?? hotel?.imageUrls ?? []); }} disabled={saving} />
+        {photoDraft && <button type="button" disabled={saving} className="text-sm font-semibold text-primary underline" onClick={() => { setPhotoDraft(undefined); setPhotoBaseline(undefined); }}>Reset photo changes</button>}
+        {hotelId && <p className="text-sm text-text-secondary">New videos are added to the existing collection.</p>}
+        {hotel?.status === "rejected" && <p className="rounded-lg bg-accent/10 p-4 text-sm text-text-secondary">Review feedback: {hotel.rejectionReason || "Update your listing before requesting another review."} Save your changes, then choose Resubmit for review in My Hotels.</p>}
         {(formError || creation.error || editing.error) && <QueryError message={formError || creation.error?.message || editing.error?.message || "Could not save your hotel."} />}
         <button type="submit" className={primaryClass} disabled={saving}>{saving ? "Saving…" : hotelId ? "Save changes" : "Submit hotel"}</button>
       </form>

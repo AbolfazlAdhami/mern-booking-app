@@ -6,7 +6,7 @@ import { verifyToken } from "../middleware/auth";
 import { createHotelValidation, updateHotelValidation } from "@mern-booking/shared";
 import { hotelMediaUpload, validateImageSizes } from "../utils/upload";
 import { normalizeHotelBody } from "../middleware/validation";
-import { createNewHotel, getHotelData, getHotelList, updateHotelData } from "../controller/my-hotels.controller";
+import { createNewHotel, getHotelData, getHotelList, updateHotelData, resubmitHotel } from "../controller/my-hotels.controller";
 
 const router = express.Router();
 
@@ -27,6 +27,8 @@ router.patch("/:hotelId/bookings/:bookingId/reject", verifyToken, [
   param("hotelId").isMongoId(), param("bookingId").isMongoId(),
   body("reason").optional().isString().bail().trim().isLength({ max: 500 }), validateRequest,
 ], rejectHostBooking);
+
+router.patch("/:hotelId/resubmit", verifyToken, [param("hotelId").isMongoId(), validateRequest], resubmitHotel);
 
 router.get("/:id", verifyToken, getHotelData);
 

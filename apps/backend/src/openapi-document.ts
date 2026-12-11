@@ -999,12 +999,27 @@ const openApiDocument = {
         }
       }
     },
+    "/my-hotels/{hotelId}/resubmit": {
+      patch: {
+        tags: ["My hotels"],
+        summary: "Resubmit an owned rejected hotel for admin review",
+        security: [{ CookieAuth: [] }],
+        parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }],
+        responses: {
+          "200": { description: "Hotel returned to pending and rejection reason cleared. It remains hidden until approved." },
+          "400": { description: "Invalid hotel ID." },
+          "401": { description: "Sign in required." },
+          "404": { description: "Owned hotel not found." },
+          "409": { description: "Only rejected hotels can be resubmitted." }
+        }
+      }
+    },
     "/my-hotels/{hotelId}": {
       put: {
         tags: [
           "My hotels"
         ],
-        summary: "Update an owned hotel and append media",
+        summary: "Update an owned hotel, manage photo order, and append videos",
         security: [
           {
             CookieAuth: []
@@ -1027,6 +1042,14 @@ const openApiDocument = {
               schema: {
                 type: "object",
                 properties: {
+                  photoOrder: {
+                    type: "string",
+                    description: "JSON array containing the desired photo order. Existing photos use their URL; new uploads use new:0, new:1, etc. Omitted photos are removed from the listing. Every new upload must appear once."
+                  },
+                  originalPhotoUrls: {
+                    type: "string",
+                    description: "JSON array of the original photo URLs, required with photoOrder. A stale collection returns 409."
+                  },
                   imageFiles: {
                     type: "array",
                     items: {
@@ -1050,6 +1073,8 @@ const openApiDocument = {
           "200": {
             description: "Updated hotel record."
           },
+          "400": { description: "Invalid photo references or hotel fields." },
+          "409": { description: "Photo collection changed or room capacity is below active bookings." },
           "404": {
             description: "Hotel not found."
           }
