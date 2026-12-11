@@ -377,6 +377,34 @@ const openApiDocument = {
         }
       }
     },
+    "/users/me/favorites": {
+      get: {
+        tags: ["Users"], summary: "List the signed-in user's saved hotels, most recently saved first", security: [{ CookieAuth: [] }],
+        responses: {
+          "200": {
+            description: "Private collection. Only approved hotel details are returned; hidden/deleted stays remain removable by ID.",
+            content: { "application/json": { schema: { type: "object", properties: {
+              hotels: { type: "array", items: { $ref: "#/components/schemas/Hotel" } },
+              savedHotelIds: { type: "array", items: { type: "string" } },
+              unavailableHotelIds: { type: "array", items: { type: "string" } }
+            } } } }
+          },
+          "401": { description: "Sign in required." }
+        }
+      }
+    },
+    "/users/me/favorites/{hotelId}": {
+      put: {
+        tags: ["Users"], summary: "Save an approved hotel to the signed-in user's favorites (idempotent)", security: [{ CookieAuth: [] }],
+        parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Hotel saved. Repeated saves do not duplicate or reorder it." }, "400": { description: "Invalid hotel ID." }, "401": { description: "Sign in required." }, "404": { description: "Hotel is missing or not approved." } }
+      },
+      delete: {
+        tags: ["Users"], summary: "Remove a hotel from the signed-in user's favorites (idempotent)", security: [{ CookieAuth: [] }],
+        parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }],
+        responses: { "200": { description: "Removed, even if the listing is hidden, deleted, or no longer saved." }, "400": { description: "Invalid hotel ID." }, "401": { description: "Sign in required." } }
+      }
+    },
     "/users/me": {
       patch: {
         tags: ["Users"], summary: "Update the signed-in user's profile", security: [{ CookieAuth: [] }],

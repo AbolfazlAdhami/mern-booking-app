@@ -1,6 +1,6 @@
 import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import type { AccessLogType, AuditLogType, BookingDetails, BookingType, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
+import type { AccessLogType, AuditLogType, BookingDetails, BookingType, FavoritesResponse, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
 import { axiosInstance } from "@/utils/axiosInstance";
 
 type ApiRequest = Pick<AxiosRequestConfig, "method" | "data" | "params"> & { url: string };
@@ -41,7 +41,7 @@ const axiosBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (reques
   }
 };
 
-const sessionTags = ["Auth", "User", "HostBookings", "MyHotels", "MyBookings", "AdminUsers", "AdminHotels", "AdminBookings", "AuditLogs", "AccessLogs"] as const;
+const sessionTags = ["Auth", "User", "Favorites", "HostBookings", "MyHotels", "MyBookings", "AdminUsers", "AdminHotels", "AdminBookings", "AuditLogs", "AccessLogs"] as const;
 
 export const api = createApi({
   reducerPath: "api",
@@ -93,6 +93,25 @@ export const api = createApi({
     removeAvatar: builder.mutation<{ user: PublicUser }, void>({
       query: () => ({ url: "/api/users/me/avatar", method: "DELETE" }),
       invalidatesTags: (_result, error) => (error ? [] : ["User"]),
+    }),
+    getFavorites: builder.query<FavoritesResponse, void>({
+      query: () => ({ url: "/api/users/me/favorites" }),
+      providesTags: ["Favorites", "Hotel"],
+    }),
+    setFavorite: builder.mutation<{ hotelId: string; saved: boolean }, { hotelId: string; saved: boolean }>({
+      query: ({ hotelId, saved }) => ({ url: `/api/users/me/favorites/${hotelId}`, method: saved ? "PUT" : "DELETE" }),
+      async onQueryStarted({ hotelId, saved }, { dispatch, queryFulfilled }) {
+        const patch = dispatch(api.util.updateQueryData("getFavorites", undefined, (draft) => {
+          if (saved && !draft.savedHotelIds.includes(hotelId)) draft.savedHotelIds.unshift(hotelId);
+          if (!saved) {
+            draft.savedHotelIds = draft.savedHotelIds.filter((id) => id !== hotelId);
+            draft.hotels = draft.hotels.filter((hotel) => hotel._id !== hotelId);
+            draft.unavailableHotelIds = draft.unavailableHotelIds.filter((id) => id !== hotelId);
+          }
+        }));
+        try { await queryFulfilled; } catch { patch.undo(); }
+      },
+      invalidatesTags: ["Favorites"],
     }),
     getHotels: builder.query<{ data: PublicHotel[]; metadata: { total: number } }, void>({
       query: () => ({ url: "/api/hotels" }),
@@ -223,6 +242,8 @@ export const {
   useResetPasswordMutation,
   useUploadAvatarMutation,
   useRemoveAvatarMutation,
+  useGetFavoritesQuery,
+  useSetFavoriteMutation,
   useGetHotelsQuery,
   useSearchHotelsQuery,
   useGetHotelByIdQuery,

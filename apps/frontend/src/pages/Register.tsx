@@ -39,6 +39,7 @@ const Register = () => {
     const result = await registerUser({ firstName, lastName, email, password });
     if (result.error) return;
 
+    dispatch(api.util.resetApiState());
     dispatch(api.util.upsertQueryEntries([{ endpointName: "validateToken", arg: undefined, value: { userId: result.data.userId } }]));
 
     showToast({ message: "Your account is ready. Welcome in.", type: "SUCCESS" });

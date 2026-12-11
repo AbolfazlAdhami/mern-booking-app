@@ -1,3 +1,4 @@
+import SaveHotelButton from "./SaveHotelButton";
 import { Link } from "react-router-dom";
 import { type PublicHotel } from "@/types";
 
@@ -7,7 +8,7 @@ type Props = {
 
 export const LastDestinationCard = ({ hotel }: Props) => {
   return (
-    <Link to={`/details/${hotel._id}`} className="group relative block overflow-hidden rounded-xl border border-border bg-moss">
+    <article className="group relative overflow-hidden rounded-xl border border-border bg-moss"><Link to={`/details/${hotel._id}`} className="block">
       <div className="h-64 sm:h-72">
         {hotel.imageUrls[0] && <img src={hotel.imageUrls[0]} className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" alt="" />}
       </div>
@@ -17,6 +18,6 @@ export const LastDestinationCard = ({ hotel }: Props) => {
           {hotel.city}, {hotel.country}
         </span>
       </div>
-    </Link>
+    </Link><div className="absolute right-4 top-4"><SaveHotelButton hotelId={hotel._id} name={hotel.name} compact /></div></article>
   );
 };

@@ -1,3 +1,4 @@
+import SaveHotelButton from "@/components/SaveHotelButton";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import HotelGallery from "@/components/HotelGallery";
 import QueryError from "@/components/QueryError";
@@ -22,7 +23,7 @@ export default function HotelDetails() {
       <header>
         <p className="text-sm text-accent">{hotel.city}, {hotel.country} · {hotel.starRating} stars</p>
         <h1 className="mt-2 font-display text-5xl tracking-tight sm:text-6xl">{hotel.name}</h1>
-        <p className="mt-2 text-text-secondary">{hotel.type}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4"><p className="text-text-secondary">{hotel.type}</p><SaveHotelButton hotelId={hotel._id} name={hotel.name} /></div>
       </header>
       <HotelGallery key={hotel._id + hotel.imageUrls.join()} photos={hotel.imageUrls} name={hotel.name} />
       <div className="grid items-start gap-8 md:grid-cols-[1fr_20rem]">

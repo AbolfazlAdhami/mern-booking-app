@@ -271,3 +271,26 @@ and reuse, concurrent reset attempts, session revocation, and a local SMTP
 capture server. Tests explicitly disable external SMTP delivery and use a
 private temporary mail outbox. Backend builds clean old compiled files before
 compiling, preventing renamed middleware from shadowing current code.
+
+## Saved hotels
+
+Tap a heart on the home page, search results, or a hotel details page to save or
+unsave a hotel. Guests are sent to sign in and returned to the page they came
+from. Open **Favorites** in the header to browse or search saved stays by name
+and destination. The collection follows the account across devices, with the
+most recently saved hotel first. Saving does not reserve a room.
+
+Favorites are stored privately on the user record. Only approved hotel details
+are shown; hidden or deleted listings appear as unavailable entries that can
+still be removed. Existing accounts start with an empty collection. Signing
+in, registering, and signing out clear client account caches so one account's
+favorites cannot appear in another account's session.
+
+The API uses `GET /api/users/me/favorites` and
+`PUT` / `DELETE /api/users/me/favorites/:hotelId`. Saves and removals are atomic
+and idempotent. GET returns `hotels`, `savedHotelIds`, and
+`unavailableHotelIds`; hotel booking data is excluded. Endpoints derive the
+user from the session and never accept a target user ID from the client.
+The favorites list uses private, non-cacheable HTTP headers. The regression script also
+runs `favorites-flow.mjs` for ownership, persistence, duplicate/concurrent saves,
+unavailable listings, legacy accounts, removals, and direct page reloads.

@@ -119,3 +119,5 @@ export type SearchParams = {
 };
 
 export type BookingDetails = { hotel: PublicHotel; booking: BookingType; reference: string };
+
+export type FavoritesResponse = { hotels: PublicHotel[]; savedHotelIds: string[]; unavailableHotelIds: string[] };

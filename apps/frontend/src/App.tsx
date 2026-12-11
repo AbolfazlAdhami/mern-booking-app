@@ -1,3 +1,4 @@
+import Favorites from "pages/Favorites";
 import Account from "pages/Account";
 import PasswordRecovery from "pages/PasswordRecovery";
 import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/my-hotels" element={<Layout><RequireSession><MyHotels /></RequireSession></Layout>} />
         <Route path="/my-hotels/new" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
         <Route path="/my-hotels/:hotelId/edit" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
+        <Route path="/favorites" element={<Layout><RequireSession><Favorites /></RequireSession></Layout>} />
         <Route path="/account" element={<Layout><RequireSession><Account /></RequireSession></Layout>} />
         <Route path="/forgot-password" element={<PasswordRecovery key="forgot" mode="forgot" />} />
         <Route path="/reset-password" element={<PasswordRecovery key="reset" mode="reset" />} />

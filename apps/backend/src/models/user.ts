@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { UserType } from "@mern-booking/shared";
 
 type AccountRecord = UserType & {
+  savedHotelIds?: string[];
   sessionVersion?: number;
   resetTokenHash?: string;
   resetTokenExpiresAt?: Date;
@@ -15,6 +16,7 @@ const userSchema = new mongoose.Schema<AccountRecord>({
   lastName: { type: String, required: true },
   role: { type: String, enum: ["user", "admin"], default: "user", required: true },
   avatar: { type: String },
+  savedHotelIds: { type: [String], default: [], select: false },
   sessionVersion: { type: Number, default: 0, select: false },
   resetTokenHash: { type: String, select: false },
   resetTokenExpiresAt: { type: Date, select: false },

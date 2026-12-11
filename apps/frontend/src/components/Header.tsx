@@ -24,6 +24,7 @@ const Header = () => {
               <Link className={HeaderStyle.navLink} to="/my-hotels">
                 My Hotels
               </Link>
+              <Link className={HeaderStyle.navLink} to="/favorites">Favorites</Link>
               <Link className={HeaderStyle.navLink} to="/host-bookings">Reservations</Link>
               <Link to="/account" aria-label="Account settings" className="inline-flex items-center gap-2 rounded-full bg-surface-secondary py-1 pl-1 pr-3 text-sm font-semibold text-primary hover:bg-primary/15">
                 <span className="grid size-8 place-items-center overflow-hidden rounded-full">{user?.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : initials || "?"}</span>

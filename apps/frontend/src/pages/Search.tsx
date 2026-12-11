@@ -1,3 +1,4 @@
+import SaveHotelButton from "@/components/SaveHotelButton";
 import { Link, useSearchParams } from "react-router-dom";
 import SearchBar from "@/components/SearchBar";
 import StarRatingFilter from "@/components/StarRatingFilter";
@@ -88,9 +89,9 @@ export default function Search() {
           )}
           {result?.data.map((hotel) => (
             <article key={hotel._id} className="grid overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-[minmax(0,15rem)_1fr]">
-              <Link to={{ pathname: `/details/${hotel._id}`, search: dates }} aria-label={`View ${hotel.name}`} className="block min-h-36 bg-surface-secondary">
+              <div className="relative"><Link to={{ pathname: `/details/${hotel._id}`, search: dates }} aria-label={`View ${hotel.name}`} className="block min-h-36 bg-surface-secondary">
                 {hotel.imageUrls[0] && <img src={hotel.imageUrls[0]} alt="" loading="lazy" className="h-full max-h-56 w-full object-cover" />}
-              </Link>
+              </Link><div className="absolute right-3 top-3"><SaveHotelButton hotelId={hotel._id} name={hotel.name} compact /></div></div>
               <div className="flex flex-wrap items-end justify-between gap-4 p-5">
                 <div>
                   <p className="text-sm text-text-secondary">{hotel.city}, {hotel.country} · {hotel.starRating} stars</p>

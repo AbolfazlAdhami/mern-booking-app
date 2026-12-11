@@ -1,7 +1,12 @@
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { api } from "@/store/api";
 import { useLogoutMutation } from "@/store/api";
 import { useAppContext } from "../contexts/AppContext";
 
 const SignOutButton = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { showToast } = useAppContext();
   const [logout, { isLoading }] = useLogoutMutation();
 
@@ -12,6 +17,8 @@ const SignOutButton = () => {
       return;
     }
 
+    dispatch(api.util.resetApiState());
+    navigate("/", { replace: true });
     showToast({ message: "Signed Out!", type: "SUCCESS" });
   };
 

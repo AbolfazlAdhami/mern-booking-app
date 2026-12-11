@@ -36,4 +36,5 @@ for attempt in {1..20}; do
 done
 node scripts/tests/booking-flow.mjs
 node scripts/tests/account-flow.mjs
+node scripts/tests/favorites-flow.mjs
 
