@@ -85,6 +85,12 @@ export const updateHotelData = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Hotel not found" });
     }
 
+    if (hotel.roomTypes?.length && ["pricePerNight", "adultCount", "childCount", "roomCount"].some((key) => req.body[key] !== undefined && Number(req.body[key]) !== Number(hotel[key as keyof typeof hotel]))) {
+      removeFiles(allFiles(req));
+      return res.status(400).json({ message: "Manage room counts, guest capacity and rates in Inventory." });
+    }
+    const fields = editableFields(req.body);
+    if (hotel.roomTypes?.length) for (const key of ["pricePerNight", "adultCount", "childCount", "roomCount"]) delete fields[key];
     const newImages = toPublicUrls(filesFor(req, "imageFiles"));
     let orderedImages: string[] | undefined;
     if (req.body.photoOrder !== undefined) {
@@ -120,7 +126,7 @@ export const updateHotelData = async (req: Request, res: Response) => {
       ...(orderedImages && { imageUrls: hotel.imageUrls }),
       ...(req.body.roomCount !== undefined && { $expr: { $lte: [peakActiveBookings(), Number(req.body.roomCount)] } }),
     }, {
-      $set: { ...editableFields(req.body), ...(orderedImages && { imageUrls: orderedImages }), lastUpdated: new Date() },
+      $set: { ...fields, ...(orderedImages && { imageUrls: orderedImages }), lastUpdated: new Date() },
       $push: {
         ...(!orderedImages && { imageUrls: { $each: newImages } }),
         videoUrls: { $each: toPublicUrls(filesFor(req, "videoFiles")) },

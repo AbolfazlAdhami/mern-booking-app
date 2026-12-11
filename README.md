@@ -294,3 +294,46 @@ user from the session and never accept a target user ID from the client.
 The favorites list uses private, non-cacheable HTTP headers. The regression script also
 runs `favorites-flow.mjs` for ownership, persistence, duplicate/concurrent saves,
 unavailable listings, legacy accounts, removals, and direct page reloads.
+
+## Booking rules and host inventory
+
+Payments remain mocked throughout the app. Booking dates use UTC: new stays
+cannot begin before today, and cancellation is allowed before check-in day.
+Pending requests expire after 24 hours or at the end of check-in day, whichever
+comes first. Expired requests release inventory and refund mock payments. A
+worker runs on startup and every minute; availability immediately excludes
+expired holds, and reservation views also reconcile their status.
+
+Hosts can open **Inventory & rates** from My Hotels to pause/resume a listing,
+configure up to 20 room types with independent counts/rates/guest capacities,
+and block date ranges for all rooms or one type. Blocks have exclusive end
+dates. Pauses and blocks stop new bookings without cancelling existing ones.
+Every inventory save uses an inventory version and atomic per-type capacity
+checks to prevent stale saves or reductions below active bookings. Legacy
+reservations use the `standard` room type; keep enough Standard rooms while
+those reservations are active. Historical reservations retain their booked
+room name/rate and mock payment. Existing listings work without migration.
+
+Guests choose their room type on hotel details/checkout. Search checks remaining
+capacity for rooms that fit the party and price filter. Mock quotes are bound
+to the room type/rate; changes to rates, blocks, pause state, or capacity are
+rechecked atomically at submission. An expired quote cannot create a new
+booking, but a signed retry for an existing booking returns that record.
+
+Admins have detailed property review pages with photos, description, amenities,
+owner contact, room types/rates, pause state and custom rejection feedback.
+The dashboard adds status/role filters, literal search, booking reference search,
+pagination and activity history. Decisions carry an expected status so a stale
+review cannot overwrite a newer decision. API list requests with `page` return
+`{ data, pagination }`; legacy unpaged calls return arrays (up to 200 records).
+
+The regression runner now also exercises `inventory-admin-flow.mjs` for booking
+rules, expired/refunded holds, room-type capacity, quotes, pause/block behavior,
+admin filters/reviews and health checks.
+
+## Docker deployment
+
+See [deploy/README.md](deploy/README.md) for private secret setup, building,
+health checks, administrator creation, persistent storage, HTTPS with Caddy,
+and backup guidance. Production does not automatically install demo accounts.
+The application serves its frontend and API together and uses mock payments.

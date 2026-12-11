@@ -1,10 +1,11 @@
+import { hotelRoomTypes } from "@mern-booking/shared/rooms";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import QueryError from "@/components/QueryError";
 import { useCreateBookingMutation, useCreatePaymentIntentMutation, useGetCurrentUserQuery, useGetHotelAvailabilityQuery, useGetHotelByIdQuery } from "@/store/api";
 import type { PaymentIntentResponse } from "@/types";
-import { fieldClass, formatPrice, formatStayDate, guestCount, localDate, nextNight, primaryClass, stayDates, stayQuery } from "@/utils/stays";
+import { fieldClass, formatPrice, formatStayDate, guestCount, nextNight, primaryClass, stayDates, stayQuery } from "@/utils/stays";
 
 type Guest = { firstName: string; lastName: string; email: string; adultCount: number; childCount: number };
 
@@ -27,22 +28,26 @@ export default function HotelBooking() {
   const [createBooking, booking] = useCreateBookingMutation();
   const [requestQuote, quoteRequest] = useCreatePaymentIntentMutation();
   const [checkout, setCheckout] = useState<{ guest: Guest; quote: PaymentIntentResponse }>();
+  const [roomTypeId, setRoomTypeId] = useState(params.get("roomTypeId") || "standard");
   const [formError, setFormError] = useState("");
   const [needsQuoteRefresh, setNeedsQuoteRefresh] = useState(false);
   const [guestDraft, setGuestDraft] = useState<Guest>();
   const [paymentOutcome, setPaymentOutcome] = useState<"success" | "declined">("success");
   const navigate = useNavigate();
+  const bookingDay = new Date().toISOString().slice(0, 10);
   const initialDates = stayDates(params);
   const [checkIn, setCheckIn] = useState(initialDates.checkIn);
   const [checkOut, setCheckOut] = useState(initialDates.checkOut);
   const nights = (Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000;
-  const validStay = checkIn >= localDate() && nights >= 1;
+  const validStay = checkIn >= bookingDay && nights >= 1;
   const availability = useGetHotelAvailabilityQuery(validStay ? { hotelId, checkIn, checkOut } : skipToken, {
     pollingInterval: 15000,
     refetchOnMountOrArgChange: true,
   });
-  const rooms = availability.currentData?.roomsAvailable;
   const property = hotel.currentData;
+  const roomTypes = property ? hotelRoomTypes(property) : [];
+  const selectedRoom = roomTypes.find((room) => room.id === roomTypeId) ?? roomTypes[0];
+  const rooms = availability.currentData?.roomTypes?.find((room) => room.id === selectedRoom?.id)?.roomsAvailable ?? availability.currentData?.roomsAvailable;
   const guestCountTotal = checkout ? checkout.guest.adultCount + checkout.guest.childCount : guestCount(params.get("adultCount"), 1, 1);
   const datesLabel = validStay
     ? `${formatStayDate(`${checkIn}T00:00:00Z`)} – ${formatStayDate(`${checkOut}T00:00:00Z`)}`
@@ -68,7 +73,7 @@ export default function HotelBooking() {
       setFormError("Enter your first and last names.");
       return;
     }
-    const result = await requestQuote({ hotelId, checkIn, checkOut });
+    const result = await requestQuote({ hotelId, checkIn, checkOut, roomTypeId: selectedRoom.id, adultCount: guest.adultCount, childCount: guest.childCount });
     if (result.data) {
       setGuestDraft(guest);
       setCheckout({ guest, quote: result.data });
@@ -83,7 +88,7 @@ export default function HotelBooking() {
     const { guest, quote } = checkout;
     const result = await createBooking({
       ...guest, hotelId, checkIn, checkOut, paymentOutcome,
-      totalCount: guest.adultCount + guest.childCount, clientSecret: quote.clientSecret,
+      roomTypeId: quote.roomTypeId, totalCount: guest.adultCount + guest.childCount, clientSecret: quote.clientSecret,
     });
     if (result.data) navigate("/my-bookings", { replace: true, state: { createdBooking: result.data._id } });
     else if (result.error) {
@@ -101,7 +106,7 @@ export default function HotelBooking() {
 
   async function refreshQuote() {
     if (!checkout || quoteRequest.isLoading || booking.isLoading) return;
-    const result = await requestQuote({ hotelId, checkIn, checkOut });
+    const result = await requestQuote({ hotelId, checkIn, checkOut, roomTypeId: checkout.quote.roomTypeId || selectedRoom.id, adultCount: checkout.guest.adultCount, childCount: checkout.guest.childCount });
     void availability.refetch();
     if (result.data) {
       setCheckout({ ...checkout, quote: result.data });
@@ -151,11 +156,14 @@ export default function HotelBooking() {
                 <label className="space-y-1.5 text-sm font-medium">Last name<input name="lastName" required autoComplete="family-name" defaultValue={guestDraft?.lastName ?? user.data.lastName} className={fieldClass} /></label>
                 <label className="space-y-1.5 text-sm font-medium sm:col-span-2">Email address<input name="email" type="email" required autoComplete="email" defaultValue={guestDraft?.email ?? user.data.email} className={fieldClass} /></label>
               </fieldset>
-              <div className="border-t border-border pt-5">
+              <label className="block space-y-2 text-sm font-semibold">Room type
+                <select value={selectedRoom.id} onChange={(event) => { setRoomTypeId(event.target.value); setGuestDraft(undefined); }} disabled={quoteRequest.isLoading} className={fieldClass}>{roomTypes.map((room) => <option key={room.id} value={room.id}>{room.name} · {formatPrice(room.pricePerNight)} / night</option>)}</select>
+              </label>
+              <div key={selectedRoom.id} className="border-t border-border pt-5">
                 <h3 className="mb-4 font-display text-2xl">Plan your stay</h3>
                 <fieldset disabled={Boolean(checkout) || quoteRequest.isLoading} className="grid gap-4 sm:grid-cols-2">
                   <label className="space-y-1.5 text-sm font-medium">Check-in
-                    <input name="checkIn" type="date" min={localDate()} required value={checkIn} onChange={(event) => {
+                    <input name="checkIn" type="date" min={bookingDay} required value={checkIn} onChange={(event) => {
                       const day = event.target.value;
                       setCheckIn(day);
                       if (day && day >= checkOut) setCheckOut(nextNight(day));
@@ -163,13 +171,13 @@ export default function HotelBooking() {
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">Check-out<input name="checkOut" type="date" min={checkIn ? nextNight(checkIn) : undefined} required value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className={fieldClass} /></label>
                   <label className="space-y-1.5 text-sm font-medium">Adults
-                    <select name="adultCount" defaultValue={guestDraft?.adultCount ?? guestCount(params.get("adultCount"), 1, 1, property.adultCount)} className={fieldClass}>
-                      {Array.from({ length: property.adultCount }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "adult" : "adults"}</option>)}
+                    <select name="adultCount" defaultValue={guestDraft?.adultCount ?? guestCount(params.get("adultCount"), 1, 1, selectedRoom.adultCount)} className={fieldClass}>
+                      {Array.from({ length: selectedRoom.adultCount }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "adult" : "adults"}</option>)}
                     </select>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">Children
-                    <select name="childCount" defaultValue={guestDraft?.childCount ?? guestCount(params.get("childCount"), 0, 0, property.childCount)} className={fieldClass}>
-                      {Array.from({ length: property.childCount + 1 }, (_, count) => <option key={count} value={count}>{count === 0 ? "No children" : `${count} ${count === 1 ? "child" : "children"}`}</option>)}
+                    <select name="childCount" defaultValue={guestDraft?.childCount ?? guestCount(params.get("childCount"), 0, 0, selectedRoom.childCount)} className={fieldClass}>
+                      {Array.from({ length: selectedRoom.childCount + 1 }, (_, count) => <option key={count} value={count}>{count === 0 ? "No children" : `${count} ${count === 1 ? "child" : "children"}`}</option>)}
                     </select>
                   </label>
                 </fieldset>
@@ -192,6 +200,7 @@ export default function HotelBooking() {
                 <h2 id="payment-heading" className="font-display text-3xl">Review and submit</h2>
                 <p className="text-sm text-text-secondary">This demo simulates payment. No real card details are needed.</p>
               </div>
+              <p className="text-sm font-semibold text-primary">{checkout.quote.roomTypeName || selectedRoom.name}</p>
               <div className="rounded-xl border border-border bg-canvas p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -209,7 +218,7 @@ export default function HotelBooking() {
               </div>
               <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm leading-relaxed">
                 <p className="font-semibold">What happens next?</p>
-                <p className="mt-1 text-text-secondary">A successful mock payment submits your request. The host must approve it before your stay is confirmed.</p>
+                <p className="mt-1 text-text-secondary">A successful mock payment submits your request. The host must approve within 24 hours (or by the end of check-in day, UTC). Unanswered requests expire with a mock refund. Cancellation is available before check-in day (UTC).</p>
               </div>
               {formError && <QueryError message={formError} />}
               {needsQuoteRefresh && <button type="button" className={`${primaryClass} min-h-12 w-full`} disabled={quoteRequest.isLoading} onClick={refreshQuote}>{quoteRequest.isLoading ? "Updating total…" : "Refresh total and availability"}</button>}
@@ -255,8 +264,8 @@ export default function HotelBooking() {
               <div className="flex justify-between gap-4"><span className="text-text-secondary">Availability</span><span aria-live="polite" className={`text-right font-semibold ${rooms === 0 ? "text-error" : rooms ? "text-success" : "text-text-secondary"}`}>{roomsStatus}</span></div>
             </div>
             <div className="flex items-end justify-between gap-4">
-              <div><p className="text-sm text-text-secondary">{checkout ? "Total for your stay" : "Estimated stay total"}</p><p className="mt-1 text-xs text-text-secondary">{formatPrice(checkout ? checkout.quote.totalCost / checkout.quote.nights : property.pricePerNight)} per night</p></div>
-              <p className="font-display text-2xl">{formatPrice(checkout?.quote.totalCost ?? (validStay ? nights * property.pricePerNight : property.pricePerNight))}</p>
+              <div><p className="text-sm text-text-secondary">{checkout ? "Total for your stay" : "Estimated stay total"}</p><p className="mt-1 text-xs text-text-secondary">{formatPrice(checkout ? checkout.quote.totalCost / checkout.quote.nights : selectedRoom.pricePerNight)} per night</p></div>
+              <p className="font-display text-2xl">{formatPrice(checkout?.quote.totalCost ?? (validStay ? nights * selectedRoom.pricePerNight : selectedRoom.pricePerNight))}</p>
             </div>
             <p className="text-xs leading-relaxed text-text-secondary">Availability updates while you plan. Your room is secured only after the request is submitted.</p>
           </div>

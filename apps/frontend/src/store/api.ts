@@ -1,6 +1,6 @@
 import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import type { AccessLogType, AuditLogType, BookingDetails, BookingType, FavoritesResponse, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
+import type { AccessLogType, AuditLogType, AdminPage, BookingDetails, BookingType, FavoritesResponse, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, RoomType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
 import { axiosInstance } from "@/utils/axiosInstance";
 
 type ApiRequest = Pick<AxiosRequestConfig, "method" | "data" | "params"> & { url: string };
@@ -11,7 +11,7 @@ type Session = { userId: string };
 type BookingRef = { hotelId: string; bookingId: string };
 type HotelBookingRecord = { hotelId: string; hotelName: string; booking: BookingType };
 type ModeratedBooking = { hotel: HotelType; booking: BookingType };
-type NewBooking = Pick<BookingType, "firstName" | "lastName" | "email" | "adultCount" | "childCount" | "totalCount"> & StayRange & { hotelId: string; clientSecret: string; paymentOutcome: "success" | "declined" };
+type NewBooking = Pick<BookingType, "firstName" | "lastName" | "email" | "adultCount" | "childCount" | "totalCount"> & StayRange & { hotelId: string; roomTypeId?: string; clientSecret: string; paymentOutcome: "success" | "declined" };
 
 function getResponseMessage(data: unknown, fallback: string): string {
   if (typeof data !== "object" || data === null) return fallback;
@@ -145,6 +145,10 @@ export const api = createApi({
       query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}`, method: "PUT", data }),
       invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel", "Availability"]),
     }),
+    updateInventory: builder.mutation<HotelType, { hotelId: string; data: { version: number; isPaused: boolean; roomTypes: RoomType[]; blockedDates: { id: string; checkIn: string; checkOut: string; roomTypeId?: string; note?: string }[] } }>({
+      query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}/inventory`, method: "PUT", data }),
+      invalidatesTags: ["MyHotels", "AdminHotels", "Hotel", "Availability", "Favorites", "AuditLogs"],
+    }),
     resubmitHotel: builder.mutation<HotelType, string>({
       query: (hotelId) => ({ url: `/api/my-hotels/${hotelId}/resubmit`, method: "PATCH" }),
       invalidatesTags: ["MyHotels", "AdminHotels", "Hotel", "Availability", "AuditLogs"],
@@ -176,15 +180,15 @@ export const api = createApi({
       query: ({ hotelId, bookingId }) => ({ url: `/api/my-bookings/${hotelId}/${bookingId}`, method: "DELETE" }),
       invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "MyHotels", "HostBookings", "AdminBookings", "Availability"]),
     }),
-    createPaymentIntent: builder.mutation<PaymentIntentResponse, { hotelId: string } & StayRange>({
+    createPaymentIntent: builder.mutation<PaymentIntentResponse, { hotelId: string; roomTypeId?: string; adultCount?: number; childCount?: number } & StayRange>({
       query: ({ hotelId, ...dates }) => ({
         url: `/api/hotels/${hotelId}/bookings/payment-intent`,
         method: "POST",
         data: dates,
       }),
     }),
-    getAdminUsers: builder.query<PublicUser[], void>({
-      query: () => ({ url: "/api/admin/users" }),
+    getAdminUsers: builder.query<AdminPage<PublicUser>, { q?: string; role?: string; page: number }>({
+      query: (params) => ({ url: "/api/admin/users", params }),
       providesTags: ["AdminUsers"],
     }),
     updateAdminUserRole: builder.mutation<PublicUser, { userId: string; role: UserType["role"] }>({
@@ -195,20 +199,23 @@ export const api = createApi({
       query: (id) => ({ url: `/api/admin/users/${id}`, method: "DELETE" }),
       invalidatesTags: (_result, error) => (error ? [] : ["AdminUsers", "User", "AuditLogs"]),
     }),
-    getAdminHotels: builder.query<HotelType[], HotelStatus | void>({
-      query: (status) => ({ url: "/api/admin/hotels", params: { status } }),
+    getAdminHotels: builder.query<AdminPage<HotelType>, { status?: string; q?: string; page: number }>({
+      query: (params) => ({ url: "/api/admin/hotels", params }),
       providesTags: ["AdminHotels"],
     }),
-    moderateHotel: builder.mutation<HotelType, { hotelId: string; action: "approve" | "reject"; reason?: string }>({
-      query: ({ hotelId, action, reason }) => ({
+    getAdminHotelDetails: builder.query<{ hotel: HotelType; owner: Pick<UserType, "firstName" | "lastName" | "email"> | null }, string>({
+      query: (id) => ({ url: `/api/admin/hotels/${id}` }), providesTags: ["AdminHotels"],
+    }),
+    moderateHotel: builder.mutation<HotelType, { hotelId: string; action: "approve" | "reject"; reason?: string; expectedStatus?: HotelStatus }>({
+      query: ({ hotelId, action, reason, expectedStatus }) => ({
         url: `/api/admin/hotels/${hotelId}/${action}`,
         method: "PATCH",
-        data: { reason },
+        data: { reason, expectedStatus },
       }),
       invalidatesTags: (_result, error) => (error ? [] : ["AdminHotels", "MyHotels", "Hotel", "AuditLogs"]),
     }),
-    getAdminBookings: builder.query<HotelBookingRecord[], BookingType["status"] | void>({
-      query: (status) => ({ url: "/api/admin/bookings", params: { status } }),
+    getAdminBookings: builder.query<AdminPage<HotelBookingRecord>, { status?: string; q?: string; page: number }>({
+      query: (params) => ({ url: "/api/admin/bookings", params }),
       providesTags: ["AdminBookings"],
     }),
     moderateBooking: builder.mutation<ModeratedBooking, BookingRef & { action: "approve" | "reject"; reason?: string }>({
@@ -252,6 +259,7 @@ export const {
   useGetMyHotelByIdQuery,
   useAddMyHotelMutation,
   useUpdateMyHotelMutation,
+  useUpdateInventoryMutation,
   useResubmitHotelMutation,
   useGetHostBookingsQuery,
   useReviewHostBookingMutation,
@@ -264,6 +272,7 @@ export const {
   useUpdateAdminUserRoleMutation,
   useDeleteAdminUserMutation,
   useGetAdminHotelsQuery,
+  useGetAdminHotelDetailsQuery,
   useModerateHotelMutation,
   useGetAdminBookingsQuery,
   useModerateBookingMutation,

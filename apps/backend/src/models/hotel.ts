@@ -17,9 +17,11 @@ const bookingSchema = new mongoose.Schema<BookingType>({
   checkIn: { type: Date, required: true },
   checkOut: { type: Date, required: true },
   totalCount: { type: Number, required: true },
-  status: { type: String, enum: ["pending", "approved", "rejected", "cancelled"], default: "pending", required: true },
+  status: { type: String, enum: ["pending", "approved", "rejected", "cancelled", "expired"], default: "pending", required: true },
   payment: paymentSchema,
   rejectionReason: { type: String },
+  roomTypeId: String, roomTypeName: String, nightlyRate: Number,
+  createdAt: Date, expiresAt: Date, expiredAt: Date,
 });
 
 const hotelSchema = new mongoose.Schema<HotelType>({
@@ -34,6 +36,10 @@ const hotelSchema = new mongoose.Schema<HotelType>({
   facilities: [{ type: String, required: true }],
   pricePerNight: { type: Number, required: true },
   roomCount: { type: Number, default: 1, min: 1, max: 10000 },
+  isPaused: { type: Boolean, default: false },
+  inventoryVersion: { type: Number, default: 0 },
+  roomTypes: { type: [{ _id: false, id: String, name: String, roomCount: Number, pricePerNight: Number, adultCount: Number, childCount: Number }], default: [] },
+  blockedDates: { type: [{ _id: false, id: String, checkIn: Date, checkOut: Date, roomTypeId: String, note: String }], default: [] },
   starRating: { type: Number, required: true },
   imageUrls: [{ type: String, required: true }],
   videoUrls: { type: [String], default: [] },

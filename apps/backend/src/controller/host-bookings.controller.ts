@@ -1,9 +1,11 @@
+import { expirePendingBookings } from "../utils/booking-rules";
 import type { Request, Response } from "express";
 import Hotel from "../models/hotel";
 import { moderateBooking } from "./booking-review";
 
 export async function getHostBookings(req: Request, res: Response) {
   try {
+    await expirePendingBookings({ userId: req.userId });
     const hotels = await Hotel.find({
       userId: req.userId,
       ...(req.query.hotelId && { _id: String(req.query.hotelId) }),

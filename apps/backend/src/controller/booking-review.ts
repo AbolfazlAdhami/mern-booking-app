@@ -1,3 +1,5 @@
+import { bookingToday } from "../utils/availability";
+import { expirePendingBookings } from "../utils/booking-rules";
 import type { Request, Response } from "express";
 import Hotel from "../models/hotel";
 import { AuditLog } from "../models/log";
@@ -14,13 +16,14 @@ export async function moderateBooking(req: Request, res: Response, status: "appr
   try {
     const { hotelId, bookingId } = req.params;
     const scope = { _id: hotelId, ...(ownerOnly && { userId: req.userId }) };
+    await expirePendingBookings(scope);
     const existing = await Hotel.findOne(scope);
     const booking = existing?.bookings.find((item) => item._id.toString() === bookingId);
     if (!booking) return res.status(404).json({ message: "Booking not found" });
 
     const rejected = status === "rejected";
     const hotel = await Hotel.findOneAndUpdate(
-      { ...scope, bookings: { $elemMatch: { _id: bookingId, status: "pending" } } },
+      { ...scope, bookings: { $elemMatch: { _id: bookingId, status: "pending", checkIn: { $gte: bookingToday() }, $or: [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false } }] } } },
       {
         $set: {
           "bookings.$.status": status,
@@ -30,7 +33,7 @@ export async function moderateBooking(req: Request, res: Response, status: "appr
       },
       { returnDocument: "after" },
     );
-    if (!hotel) return res.status(409).json({ message: "Only pending bookings can be reviewed." });
+    if (!hotel) return res.status(409).json({ message: "Only pending, unexpired bookings can be reviewed." });
 
     const action = rejected ? "reject_booking" : "approve_booking";
     await logAction(req.userId, action, "booking", booking._id.toString(), rejected ? req.body?.reason : hotel.name);

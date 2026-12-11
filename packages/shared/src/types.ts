@@ -14,6 +14,8 @@ export type UserType = {
 
 export type HotelStatus = "pending" | "approved" | "rejected";
 
+export type RoomType = { id: string; name: string; roomCount: number; pricePerNight: number; adultCount: number; childCount: number };
+export type BlockedDates = { id: string; checkIn: Date; checkOut: Date; roomTypeId?: string; note?: string };
 export type HotelType = {
   _id: string;
   userId: string;
@@ -27,6 +29,10 @@ export type HotelType = {
   facilities: string[];
   pricePerNight: number;
   roomCount?: number;
+  roomTypes?: RoomType[];
+  blockedDates?: BlockedDates[];
+  isPaused?: boolean;
+  inventoryVersion?: number;
   starRating: number;
   imageUrls: string[];
   videoUrls: string[];
@@ -36,7 +42,7 @@ export type HotelType = {
   bookings: BookingType[];
 };
 
-export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
 
 export type MockPayment = {
   amount: number;
@@ -46,7 +52,7 @@ export type MockPayment = {
 
 export type StayRange = { checkIn: string; checkOut: string };
 
-export type HotelAvailability = { roomsAvailable: number };
+export type HotelAvailability = { roomsAvailable: number; roomTypes?: (RoomType & { roomsAvailable: number })[] };
 
 export type BookingType = {
   _id: string;
@@ -62,6 +68,12 @@ export type BookingType = {
   status: BookingStatus;
   payment?: MockPayment;
   rejectionReason?: string;
+  roomTypeId?: string;
+  roomTypeName?: string;
+  nightlyRate?: number;
+  createdAt?: Date;
+  expiresAt?: Date;
+  expiredAt?: Date;
 };
 
 export type PublicHotel = Omit<HotelType, "bookings">;
@@ -76,6 +88,8 @@ export type HotelSearchResponse = {
 };
 
 export type PaymentIntentResponse = {
+  roomTypeId?: string;
+  roomTypeName?: string;
   paymentIntentId: string;
   clientSecret: string;
   totalCost: number;
@@ -121,3 +135,5 @@ export type SearchParams = {
 export type BookingDetails = { hotel: PublicHotel; booking: BookingType; reference: string };
 
 export type FavoritesResponse = { hotels: PublicHotel[]; savedHotelIds: string[]; unavailableHotelIds: string[] };
+
+export type AdminPage<T> = { data: T[]; pagination: { total: number; page: number; pages: number } };

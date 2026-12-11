@@ -1,3 +1,4 @@
+import { expirePendingBookings } from "./utils/booking-rules";
 import "dotenv/config";
 import mongoose from "mongoose";
 import app from "./app";
@@ -10,6 +11,9 @@ export async function startServer(): Promise<void> {
   }
 
   await mongoose.connect(connectionString);
+
+  await expirePendingBookings();
+  setInterval(() => { void expirePendingBookings().catch(() => console.error("Booking expiry check failed")); }, 60000).unref();
 
   app.listen(serverConfig.port, () => {
     console.log(`✅ Server is running on http://localhost:${serverConfig.port}`);

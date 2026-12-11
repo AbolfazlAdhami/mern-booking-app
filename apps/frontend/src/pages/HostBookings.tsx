@@ -7,7 +7,7 @@ import { useGetHostBookingsQuery, useGetMyHotelsQuery, useReviewHostBookingMutat
 import type { BookingType } from "@/types";
 import { fieldClass, formatPrice, formatStayDate, primaryClass, secondaryClass } from "@/utils/stays";
 
-const statuses = ["pending", "approved", "rejected", "cancelled"] as const;
+const statuses = ["pending", "approved", "rejected", "cancelled", "expired"] as const;
 
 function Reservation({ hotelId, hotelName, booking, onReviewed }: { hotelId: string; hotelName: string; booking: BookingType; onReviewed: (message: string) => void }) {
   const [review, result] = useReviewHostBookingMutation();
@@ -45,6 +45,8 @@ function Reservation({ hotelId, hotelName, booking, onReviewed }: { hotelId: str
           <div><dt className="text-text-secondary">Check-out</dt><dd className="mt-1 font-semibold">{formatStayDate(booking.checkOut)}</dd></div>
           <div><dt className="text-text-secondary">Guests</dt><dd className="mt-1 font-semibold">{booking.adultCount} adults · {booking.childCount} children</dd></div>
         </dl>
+        {booking.roomTypeName && <p className="text-sm font-semibold">{booking.roomTypeName}</p>}
+        {booking.status === "pending" && booking.expiresAt && <p className="text-xs text-accent">Approval deadline: {new Date(booking.expiresAt).toUTCString()}</p>}
         {booking.payment && <p className="text-sm text-text-secondary">Mock payment · <span className="font-semibold text-text-primary">{formatPrice(booking.payment.amount / 100)}</span> · {booking.payment.status}</p>}
         {booking.rejectionReason && <p className="text-sm text-text-secondary">Rejection reason: {booking.rejectionReason}</p>}
         {result.error && <QueryError message={result.error.message || "Could not review this reservation. Refresh and try again."} />}

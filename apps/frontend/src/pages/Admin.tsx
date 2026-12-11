@@ -1,213 +1,42 @@
 import { useState } from "react";
-import {
-  useGetAccessLogsQuery,
-  useGetAdminBookingsQuery,
-  useGetAdminHotelsQuery,
-  useGetAdminUsersQuery,
-  useGetAuditLogsQuery,
-  useModerateBookingMutation,
-  useModerateHotelMutation,
-  useUpdateAdminUserRoleMutation,
-} from "@/store/api";
+import { Link } from "react-router-dom";
+import { Search, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { bookingReference } from "@mern-booking/shared/bookings";
+import QueryError from "@/components/QueryError";
+import StayStatus from "@/components/StayStatus";
+import { useGetAccessLogsQuery, useGetAdminBookingsQuery, useGetAdminHotelsQuery, useGetAdminUsersQuery, useGetAuditLogsQuery, useModerateBookingMutation, useUpdateAdminUserRoleMutation } from "@/store/api";
+import { fieldClass, formatPrice, formatStayDate, primaryClass, secondaryClass } from "@/utils/stays";
 
-const Admin = () => {
+export default function Admin() {
   const [tab, setTab] = useState<"hotels" | "bookings" | "users" | "logs">("hotels");
-
-  const pendingHotels = useGetAdminHotelsQuery("pending", { skip: tab !== "hotels" });
-  const pendingBookings = useGetAdminBookingsQuery("pending", { skip: tab !== "bookings" });
-  const users = useGetAdminUsersQuery(undefined, { skip: tab !== "users" });
-  const auditLogs = useGetAuditLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
-  const accessLogs = useGetAccessLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
-
-  const [moderateHotel, hotelMutation] = useModerateHotelMutation();
-  const [moderateBooking, bookingMutation] = useModerateBookingMutation();
-  const [setRole, roleMutation] = useUpdateAdminUserRoleMutation();
-
-  const tabs = ["hotels", "bookings", "users", "logs"] as const;
-
-  return (
-    <div className="container mx-auto space-y-6 px-4 py-8">
-      <h1 className="font-display text-4xl tracking-tight">Admin Panel</h1>
-      <div className="flex gap-2 border-b border-border">
-        {tabs.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 ${tab === t ? "border-b-2 border-primary font-semibold text-primary" : "text-text-secondary"}`}>
-            {t}
-          </button>
-        ))}
-      </div>
-
-      {tab === "hotels" && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Pending hotels</h2>
-          {pendingHotels.isLoading && <p>Loading...</p>}
-          {pendingHotels.error && (
-            <p role="alert" className="text-error">
-              {pendingHotels.error.message}
-            </p>
-          )}
-          {hotelMutation.error && (
-            <p role="alert" className="text-error">
-              {hotelMutation.error.message}
-            </p>
-          )}
-          {pendingHotels.data?.map((h) => (
-            <div key={h._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
-              <div>
-                <p className="font-bold">{h.name}</p>
-                <p className="text-sm text-text-secondary">
-                  {h.city}, {h.country} · {h.type} · ${h.pricePerNight}/night
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button disabled={hotelMutation.isLoading} onClick={() => moderateHotel({ hotelId: h._id, action: "approve" })} className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded">
-                  Approve
-                </button>
-                <button
-                  disabled={hotelMutation.isLoading}
-                  onClick={() => moderateHotel({ hotelId: h._id, action: "reject", reason: "Rejected by admin" })}
-                  className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
-          {!pendingHotels.isLoading && pendingHotels.data?.length === 0 && <p>No pending hotels.</p>}
-        </div>
-      )}
-
-      {tab === "bookings" && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Pending bookings</h2>
-          {pendingBookings.isLoading && <p>Loading...</p>}
-          {pendingBookings.error && (
-            <p role="alert" className="text-error">
-              {pendingBookings.error.message}
-            </p>
-          )}
-          {bookingMutation.error && (
-            <p role="alert" className="text-error">
-              {bookingMutation.error.message}
-            </p>
-          )}
-          {pendingBookings.data?.map((b) => (
-            <div key={b.booking._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
-              <div>
-                <p className="font-bold">{b.hotelName}</p>
-                <p className="text-sm text-text-secondary">
-                  {b.booking.firstName} {b.booking.lastName} ({b.booking.email}) · {b.booking.adultCount} adults, {b.booking.childCount} children
-                </p>
-                <p className="text-sm text-text-secondary">
-                  {new Date(b.booking.checkIn).toLocaleDateString()} → {new Date(b.booking.checkOut).toLocaleDateString()}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  disabled={bookingMutation.isLoading}
-                  onClick={() => moderateBooking({ hotelId: b.hotelId, bookingId: b.booking._id, action: "approve" })}
-                  className="bg-success/10 text-success hover:bg-success/20 px-3 py-1 rounded"
-                >
-                  Approve
-                </button>
-                <button
-                  disabled={bookingMutation.isLoading}
-                  onClick={() => moderateBooking({ hotelId: b.hotelId, bookingId: b.booking._id, action: "reject", reason: "Rejected by admin" })}
-                  className="bg-error/10 text-error hover:bg-error/20 px-3 py-1 rounded"
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
-          {!pendingBookings.isLoading && pendingBookings.data?.length === 0 && <p>No pending bookings.</p>}
-        </div>
-      )}
-
-      {tab === "users" && (
-        <div className="space-y-3">
-          <h2 className="text-xl font-semibold">Users</h2>
-          {users.isLoading && <p>Loading...</p>}
-          {users.error && (
-            <p role="alert" className="text-error">
-              {users.error.message}
-            </p>
-          )}
-          {roleMutation.error && (
-            <p role="alert" className="text-error">
-              {roleMutation.error.message}
-            </p>
-          )}
-          <table className="w-full border border-border bg-surface">
-            <thead>
-              <tr className="bg-surface-secondary">
-                <th className="p-2 text-left">Name</th>
-                <th className="p-2 text-left">Email</th>
-                <th className="p-2 text-left">Role</th>
-                <th className="p-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.data?.map((u) => (
-                <tr key={u._id} className="border-t border-border">
-                  <td className="p-2">
-                    {u.firstName} {u.lastName}
-                  </td>
-                  <td className="p-2">{u.email}</td>
-                  <td className="p-2">{u.role}</td>
-                  <td className="p-2 flex gap-2">
-                    <button
-                      disabled={roleMutation.isLoading}
-                      onClick={() => setRole({ userId: u._id, role: u.role === "admin" ? "user" : "admin" })}
-                      className="bg-primary text-on-primary hover:bg-primary-hover px-2 py-1 rounded text-sm"
-                    >
-                      Make {u.role === "admin" ? "user" : "admin"}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {tab === "logs" && (
-        <div className="space-y-6">
-          <div>
-            <h2 className="text-xl font-semibold">Audit logs</h2>
-            {auditLogs.isLoading && <p role="status">Loading…</p>}
-            {auditLogs.error && (
-              <p role="alert" className="text-error">
-                {auditLogs.error.message}
-              </p>
-            )}
-            <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
-              {auditLogs.data?.map((l) => (
-                <div key={l._id} className="p-2 border-b border-border text-sm">
-                  <span className="font-mono">{new Date(l.createdAt).toLocaleString()}</span> — {l.action} on {l.targetType} {l.targetId} {l.details ? `(${l.details})` : ""} by {l.actorId}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold">Access logs</h2>
-            {accessLogs.isLoading && <p role="status">Loading…</p>}
-            {accessLogs.error && (
-              <p role="alert" className="text-error">
-                {accessLogs.error.message}
-              </p>
-            )}
-            <div className="max-h-64 overflow-auto rounded-lg border border-border bg-surface">
-              {accessLogs.data?.map((l) => (
-                <div key={l._id} className="p-2 border-b border-border text-sm font-mono">
-                  {new Date(l.createdAt).toLocaleString()} {l.method} {l.path} {l.statusCode} {l.durationMs}ms
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default Admin;
+  const [status, setStatus] = useState("pending");
+  const [q, setQ] = useState("");
+  const [draft, setDraft] = useState("");
+  const [page, setPage] = useState(1);
+  const [rejecting, setRejecting] = useState("");
+  const [reason, setReason] = useState("");
+  const [notice, setNotice] = useState("");
+  const hotels = useGetAdminHotelsQuery({ status: status === "all" ? undefined : status, q: q || undefined, page }, { skip: tab !== "hotels", refetchOnMountOrArgChange: true });
+  const bookings = useGetAdminBookingsQuery({ status: status === "all" ? undefined : status, q: q || undefined, page }, { skip: tab !== "bookings", refetchOnMountOrArgChange: true });
+  const users = useGetAdminUsersQuery({ role: status === "all" ? undefined : status, q: q || undefined, page }, { skip: tab !== "users", refetchOnMountOrArgChange: true });
+  const audit = useGetAuditLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
+  const access = useGetAccessLogsQuery(undefined, { skip: tab !== "logs", refetchOnMountOrArgChange: true });
+  const [review, decision] = useModerateBookingMutation();
+  const [setRole, role] = useUpdateAdminUserRoleMutation();
+  const current = tab === "hotels" ? hotels : tab === "bookings" ? bookings : users;
+  const pagination = current.currentData?.pagination;
+  const choices = tab === "hotels" ? ["pending", "approved", "rejected", "all"] : tab === "bookings" ? ["pending", "approved", "rejected", "cancelled", "expired", "all"] : ["all", "user", "admin"];
+  return <section className="mx-auto max-w-6xl space-y-6 pb-10">
+    <header className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-6"><div><p className="flex items-center gap-2 font-label text-xs uppercase tracking-widest text-accent"><ShieldCheck size={16} /> Operations workspace</p><h1 className="mt-3 font-display text-4xl sm:text-5xl">A thoughtful stay starts here.</h1><p className="mt-3 text-text-secondary">Review properties, resolve requests, and keep the booking experience running smoothly.</p></div><Link className={secondaryClass} to="/">Back to site</Link></header>
+    <nav aria-label="Admin sections" className="flex flex-wrap gap-2">{([['hotels', 'Property reviews'], ['bookings', 'Reservations'], ['users', 'Accounts'], ['logs', 'Activity']] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={tab === value} onClick={() => { setTab(value); setStatus(value === "users" || value === "logs" ? "all" : "pending"); setQ(""); setDraft(""); setPage(1); setRejecting(""); setNotice(""); }} className={`min-h-12 rounded-xl px-5 text-sm font-semibold ${tab === value ? "bg-primary text-on-primary" : "border border-border bg-surface text-text-secondary hover:bg-surface-secondary"}`}>{label}</button>)}</nav>
+    {notice && <p role="status" className="rounded-xl border border-success/30 bg-success/5 p-4 text-success">{notice}</p>}
+    {tab !== "logs" && <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-border bg-surface p-5"><form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); setQ(draft.trim()); setPage(1); }}><label className="relative"><span className="sr-only">Search {tab}</span><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" /><input type="search" value={draft} maxLength={100} onChange={(event) => setDraft(event.target.value)} placeholder={tab === "bookings" ? "Hotel, guest, email or reference" : tab === "hotels" ? "Hotel or destination" : "Name or email"} className={`${fieldClass} min-h-11 pl-10 sm:min-w-72`} /></label><button type="submit" className={secondaryClass}>Search</button>{q && <button className={secondaryClass} type="button" onClick={() => { setDraft(""); setQ(""); setPage(1); }}>Clear</button>}</form><label className="space-y-1 text-sm font-semibold">{tab === "users" ? "Role" : "Status"}<select aria-label={tab === "users" ? "Role filter" : "Status filter"} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className={`${fieldClass} mt-1 capitalize`}>{choices.map((value) => <option key={value} value={value}>{value === "all" ? "All" : value[0].toUpperCase() + value.slice(1)}</option>)}</select></label></div>}
+    {tab !== "logs" && <><div className="flex items-center justify-between"><h2 className="font-display text-2xl">{tab === "hotels" ? "Property review queue" : tab === "bookings" ? "Guest reservations" : "Member accounts"}</h2><p aria-live="polite" className="text-sm text-text-secondary">{pagination?.total ?? "…"} results</p></div>{current.isFetching && <p role="status" className="text-sm text-text-secondary">Updating results…</p>}{current.isError && <QueryError message={current.error?.message || "Could not load results."} retry={current.refetch} />}{current.isSuccess && pagination?.total === 0 && <p className="rounded-xl border border-dashed border-border-strong bg-surface p-10 text-center text-text-secondary">No results for these filters.</p>}</>}
+    {tab !== "logs" && current.isSuccess && pagination && pagination.total > 0 && current.currentData?.data.length === 0 && <button type="button" className={secondaryClass} onClick={() => setPage(1)}>No results on this page. Return to first page</button>}
+    {tab === "hotels" && <div className="grid gap-5 md:grid-cols-2">{hotels.currentData?.data.map((hotel) => <article key={hotel._id} className="overflow-hidden rounded-2xl border border-border bg-surface"><div className="flex gap-4 p-5">{hotel.imageUrls[0] && <img src={hotel.imageUrls[0]} alt="" className="size-24 rounded-xl object-cover" />}<div className="min-w-0 space-y-2"><StayStatus status={hotel.status} /><h3 className="font-display text-2xl">{hotel.name}</h3><p className="text-sm text-text-secondary">{hotel.city}, {hotel.country} · {hotel.type}</p></div></div><div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-5"><p className="text-sm text-text-secondary">From {formatPrice(hotel.pricePerNight)} · {hotel.roomCount ?? 1} rooms{hotel.isPaused && " · Paused"}</p><Link className={`${primaryClass} items-center gap-2`} to={`/admin/hotels/${hotel._id}`}>Review listing <ArrowUpRight size={16} /></Link></div></article>)}</div>}
+    {tab === "bookings" && <div className="space-y-5">{decision.error && <QueryError message={decision.error.message || "Could not review reservation."} />}{bookings.currentData?.data.map(({ hotelId, hotelName, booking }) => <article key={booking._id} className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"><div className="flex flex-wrap justify-between gap-3"><div><p className="text-xs text-accent">{hotelName}</p><h3 className="mt-1 font-display text-2xl">{booking.firstName} {booking.lastName}</h3><p className="break-all text-sm text-text-secondary">{booking.email}</p></div><StayStatus status={booking.status} /></div><p className="break-all font-label text-xs text-text-secondary">{bookingReference(booking._id)}</p><div className="flex flex-wrap gap-5 rounded-xl bg-canvas p-4 text-sm"><p>{formatStayDate(booking.checkIn)} – {formatStayDate(booking.checkOut)}</p><p>{booking.totalCount} guests · {booking.roomTypeName || "Standard room"}</p>{booking.payment && <p>{formatPrice(booking.payment.amount / 100)} · Mock payment {booking.payment.status}</p>}</div>{booking.expiresAt && booking.status === "pending" && <p className="text-xs text-accent">Approval deadline: {new Date(booking.expiresAt).toUTCString()}</p>}{booking.rejectionReason && <p className="text-sm text-error">{booking.rejectionReason}</p>}{booking.status === "pending" && (rejecting === booking._id ? <form className="space-y-3" onSubmit={async (event) => { event.preventDefault(); const result = await review({ hotelId, bookingId: booking._id, action: "reject", reason: reason.trim() }); if (result.data) { setNotice("Reservation rejected and mock payment refunded."); setRejecting(""); } else void bookings.refetch(); }}><label className="block text-sm font-semibold">Reason shared with the guest<textarea required maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} className={`${fieldClass} mt-2`} /></label><div className="flex gap-3"><button className={`${secondaryClass} text-error`} disabled={decision.isLoading}>Confirm rejection</button><button type="button" className={secondaryClass} disabled={decision.isLoading} onClick={() => setRejecting("")}>Keep pending</button></div></form> : <div className="flex gap-3"><button type="button" className={primaryClass} disabled={decision.isLoading} onClick={async () => { const result = await review({ hotelId, bookingId: booking._id, action: "approve" }); if (result.data) setNotice("Reservation approved."); else void bookings.refetch(); }}>Approve reservation</button><button type="button" className={secondaryClass} disabled={decision.isLoading} onClick={() => { setRejecting(booking._id); setReason(""); decision.reset(); }}>Reject with reason</button></div>)}</article>)}</div>}
+    {tab === "users" && <div className="space-y-3">{role.error && <QueryError message={role.error.message || "Could not update role."} />}{users.currentData?.data.map((user) => <article key={user._id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5"><div><h3 className="font-semibold">{user.firstName} {user.lastName}</h3><p className="break-all text-sm text-text-secondary">{user.email}</p></div><label className="text-sm">Access<select value={user.role} disabled={role.isLoading} className={`${fieldClass} mt-1`} onChange={async (event) => { const result = await setRole({ userId: user._id, role: event.target.value as "user" | "admin" }); if (result.data) setNotice("Account access updated."); }}><option value="user">Member</option><option value="admin">Admin</option></select></label></article>)}</div>}
+    {tab === "logs" && <div className="grid gap-6 lg:grid-cols-2">{[{ title: "Review history", query: audit, items: audit.data?.map((item) => ({ id: item._id, title: item.action.replaceAll("_", " "), detail: item.details || item.targetType, date: item.createdAt })) }, { title: "Recent requests", query: access, items: access.data?.slice(0, 100).map((item) => ({ id: item._id, title: `${item.method} ${item.statusCode}`, detail: item.path, date: item.createdAt })) }].map((section) => <section key={section.title} className="space-y-4 rounded-2xl border border-border bg-surface p-5"><h2 className="font-display text-2xl">{section.title}</h2>{section.query.isLoading && <p role="status">Loading…</p>}{section.query.isError && <QueryError message="Could not load activity." retry={section.query.refetch} />}<div className="max-h-[36rem] space-y-3 overflow-y-auto">{section.items?.map((item) => <div key={item.id} className="border-t border-border pt-3 text-sm"><p className="font-semibold capitalize">{item.title}</p><p className="break-all text-text-secondary">{item.detail}</p><p className="mt-1 text-xs text-text-secondary">{new Date(item.date).toLocaleString()}</p></div>)}</div></section>)}</div>}
+    {tab !== "logs" && pagination && pagination.pages > 1 && <nav aria-label="Admin result pages" className="flex items-center justify-between"><button type="button" className={secondaryClass} disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><p className="text-sm text-text-secondary">Page {page} of {pagination.pages}</p><button type="button" className={secondaryClass} disabled={page >= pagination.pages} onClick={() => setPage(page + 1)}>Next</button></nav>}
+  </section>;
+}

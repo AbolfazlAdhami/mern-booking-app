@@ -1,3 +1,5 @@
+import AdminHotelReview from "pages/AdminHotelReview";
+import HotelInventory from "pages/HotelInventory";
 import Favorites from "pages/Favorites";
 import Account from "pages/Account";
 import PasswordRecovery from "pages/PasswordRecovery";
@@ -30,6 +32,7 @@ export default function App() {
         <Route path="/my-bookings" element={<Layout><RequireSession><MyBookings /></RequireSession></Layout>} />
         <Route path="/host-bookings" element={<Layout><RequireSession><HostBookings /></RequireSession></Layout>} />
         <Route path="/my-hotels" element={<Layout><RequireSession><MyHotels /></RequireSession></Layout>} />
+        <Route path="/my-hotels/:hotelId/inventory" element={<Layout><RequireSession><HotelInventory /></RequireSession></Layout>} />
         <Route path="/my-hotels/new" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
         <Route path="/my-hotels/:hotelId/edit" element={<Layout><RequireSession><EditHotel /></RequireSession></Layout>} />
         <Route path="/favorites" element={<Layout><RequireSession><Favorites /></RequireSession></Layout>} />
@@ -38,7 +41,8 @@ export default function App() {
         <Route path="/reset-password" element={<PasswordRecovery key="reset" mode="reset" />} />
         <Route path="/register" element={<Register />} />
         <Route path="/sign-in" element={<SignIn />} />
-        <Route path="/admin" element={<AdminGuard><Admin /></AdminGuard>} />
+        <Route path="/admin" element={<Layout><AdminGuard><Admin /></AdminGuard></Layout>} />
+        <Route path="/admin/hotels/:hotelId" element={<Layout><AdminGuard><AdminHotelReview /></AdminGuard></Layout>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>

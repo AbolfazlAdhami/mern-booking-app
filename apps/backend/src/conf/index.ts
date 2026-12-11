@@ -1,3 +1,5 @@
+import { loadSecrets } from "./secrets";
+loadSecrets();
 import path from "path";
 
 const port = Number(process.env.PORT) || 8000;

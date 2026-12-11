@@ -1,3 +1,5 @@
+import { expirePendingBookings } from "../utils/booking-rules";
+import { bookingToday } from "../utils/availability";
 import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { ROOM_HOLDING_STATUSES } from "../utils/availability";
@@ -6,6 +8,7 @@ import { bookingReference, HotelType } from "@mern-booking/shared";
 
 export const getMyBookings = async (req: Request, res: Response) => {
   try {
+    await expirePendingBookings({ "bookings.userId": req.userId });
     const hotels = await Hotel.find({
       bookings: { $elemMatch: { userId: req.userId } },
     });
@@ -29,6 +32,7 @@ export const getMyBookings = async (req: Request, res: Response) => {
 
 export const getMyBookingDetails = async (req: Request, res: Response) => {
   try {
+    await expirePendingBookings({ _id: String(req.params.hotelId) });
     const hotelId = String(req.params.hotelId);
     const bookingId = String(req.params.bookingId);
     const hotel = await Hotel.findOne({
@@ -54,6 +58,7 @@ export const deleteMyBooking = async (req: Request, res: Response) => {
   const bookingId = req.params.bookingId.toString();
 
   try {
+    await expirePendingBookings({ _id: hotelId });
     const hotel = await Hotel.findById(hotelId);
     if (!hotel) {
       return res.status(404).json({ message: "Hotel not found" });
@@ -68,8 +73,9 @@ export const deleteMyBooking = async (req: Request, res: Response) => {
     }
 
     if (booking.status === "cancelled") return res.json({ message: "Booking cancelled", bookingId });
+    if (booking.checkIn <= bookingToday()) return res.status(409).json({ message: "Cancellation is only available before check-in day (UTC)." });
     const updated = await Hotel.updateOne(
-      { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: { $in: ROOM_HOLDING_STATUSES } } } },
+      { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: { $in: ROOM_HOLDING_STATUSES }, checkIn: { $gt: bookingToday() } } } },
       {
         $set: {
           "bookings.$.status": "cancelled",

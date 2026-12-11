@@ -3,14 +3,14 @@ import { validationResult } from "express-validator";
 import { createHmac } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { Types } from "mongoose";
-import { invalidStayMessage, parseStay, roomsAvailable } from "../utils/availability";
+import { bookingToday, invalidStayMessage, parseStay, roomsAvailable, roomTypesExpression, roomRateExpression } from "../utils/availability";
 import Hotel from "../models/hotel";
-import { constructSearchQuery } from "@mern-booking/shared";
+import { constructSearchQuery, hotelRoomTypes } from "@mern-booking/shared";
 import type { HotelAvailability, HotelSearchQuery, HotelSearchResponse, PaymentIntentResponse } from "@mern-booking/shared";
 
 export const getAllHotels = async (_req: Request, res: Response) => {
   try {
-    const hotels = await Hotel.find({ status: "approved" }).select("-bookings").sort({ lastUpdated: -1, _id: 1 });
+    const hotels = await Hotel.find({ status: "approved", isPaused: { $ne: true } }).select("-bookings").sort({ lastUpdated: -1, _id: 1 });
     return res.json({ data: hotels, metadata: { total: hotels.length } });
   } catch (error) {
     console.error("errors", error);
@@ -22,7 +22,7 @@ export const searchHotels = async (req: Request, res: Response) => {
   try {
     const { checkIn, checkOut } = req.query;
     const stay = parseStay(checkIn, checkOut);
-    if ((checkIn !== undefined || checkOut !== undefined) && !stay) {
+    if ((checkIn !== undefined || checkOut !== undefined) && (!stay || stay.checkIn < bookingToday())) {
       return res.status(400).json({ message: invalidStayMessage });
     }
     const query = constructSearchQuery(req.query as unknown as HotelSearchQuery);
@@ -46,8 +46,8 @@ export const searchHotels = async (req: Request, res: Response) => {
     const skip = (pageNumber - 1) * pageSize;
     const approvedQuery = {
       ...query,
-      status: "approved" as const,
-      ...(stay && { $expr: { $gt: [roomsAvailable(stay), 0] } }),
+      status: "approved" as const, isPaused: { $ne: true },
+      ...(stay && { $expr: { $gt: [roomsAvailable(stay, undefined, Math.max(1, Number(req.query.adultCount) || 1), Math.max(0, Number(req.query.childCount) || 0), req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : 1000000), 0] } }),
     };
     const hotels = await Hotel.find(approvedQuery).select("-bookings").sort({ ...sortOptions, _id: 1 }).skip(skip).limit(pageSize);
     const total = await Hotel.countDocuments(approvedQuery);
@@ -73,7 +73,7 @@ export const getHotelById = async (req: Request, res: Response) => {
 
   const id = req.params.id.toString();
   try {
-    const hotel = await Hotel.findOne({ _id: id, status: "approved" }).select("-bookings");
+    const hotel = await Hotel.findOne({ _id: id, status: "approved", isPaused: { $ne: true } }).select("-bookings");
     if (!hotel) return res.status(404).json({ message: "Hotel not found" });
     return res.json(hotel);
   } catch (error) {
@@ -91,6 +91,9 @@ type MockQuote = {
   bookingId: string;
   nightlyRate: number;
   amount: number;
+  roomTypeId?: string;
+  roomTypeName?: string;
+  exp?: number;
 };
 
 function mockPaymentKey() {
@@ -103,11 +106,11 @@ export const getHotelAvailability = async (req: Request, res: Response) => {
   const hotelId = String(req.params.hotelId);
   const stay = parseStay(req.query.checkIn, req.query.checkOut);
   if (!Types.ObjectId.isValid(hotelId)) return res.status(400).json({ message: "Invalid hotel ID." });
-  if (!stay) return res.status(400).json({ message: invalidStayMessage });
+  if (!stay || stay.checkIn < bookingToday()) return res.status(400).json({ message: invalidStayMessage });
 
   const [availability] = await Hotel.aggregate<HotelAvailability>([
-    { $match: { _id: new Types.ObjectId(hotelId), status: "approved" } },
-    { $project: { _id: 0, roomsAvailable: { $max: [0, roomsAvailable(stay)] } } },
+    { $match: { _id: new Types.ObjectId(hotelId), status: "approved", isPaused: { $ne: true } } },
+    { $project: { _id: 0, roomsAvailable: roomsAvailable(stay), roomTypes: { $map: { input: roomTypesExpression(), as: "offered", in: { $mergeObjects: ["$$offered", { roomsAvailable: roomsAvailable(stay, "$$offered.id") }] } } } } },
   ]);
   if (!availability) return res.status(404).json({ message: "Hotel not found." });
   return res.json(availability);
@@ -118,16 +121,20 @@ export const paymentIntent = async (req: Request, res: Response) => {
   const { checkIn, checkOut } = req.body ?? {};
   const stay = parseStay(checkIn, checkOut);
   if (!Types.ObjectId.isValid(hotelId)) return res.status(400).json({ message: "Invalid hotel ID." });
-  if (!stay) return res.status(400).json({ message: invalidStayMessage });
+  if (!stay || stay.checkIn < bookingToday()) return res.status(400).json({ message: invalidStayMessage });
 
+  const roomTypeId = req.body.roomTypeId || "standard";
+  if (typeof roomTypeId !== "string" || !/^[a-z0-9-]{1,60}$/.test(roomTypeId)) return res.status(400).json({ message: "Choose a valid room type." });
   const hotel = await Hotel.findOne({
     _id: hotelId,
-    status: "approved",
-    $expr: { $gt: [roomsAvailable(stay), 0] },
-  }).select("pricePerNight");
+    status: "approved", isPaused: { $ne: true },
+    $expr: { $gt: [roomsAvailable(stay, roomTypeId, Number(req.body.adultCount) || 1, Number(req.body.childCount) || 0), 0] },
+  });
   if (!hotel) return res.status(409).json({ message: soldOut });
 
-  const amount = Math.round(hotel.pricePerNight * 100) * stay.nights;
+  const selected = hotelRoomTypes(hotel).find((room) => room.id === roomTypeId);
+  if (!selected) return res.status(400).json({ message: "Choose an available room type." });
+  const amount = Math.round(selected.pricePerNight * 100) * stay.nights;
   if (!Number.isSafeInteger(amount) || amount < 0) {
     return res.status(409).json({ message: "The nightly price is unavailable." });
   }
@@ -138,10 +145,12 @@ export const paymentIntent = async (req: Request, res: Response) => {
     checkIn,
     checkOut,
     bookingId: new Types.ObjectId().toHexString(),
-    nightlyRate: hotel.pricePerNight,
+    nightlyRate: selected.pricePerNight,
+    roomTypeId, roomTypeName: selected.name,
     amount,
   };
   const response: PaymentIntentResponse = {
+    roomTypeId, roomTypeName: selected.name,
     paymentIntentId: quote.bookingId,
     clientSecret: jwt.sign(quote, mockPaymentKey(), { expiresIn: "15m", algorithm: "HS256" }),
     totalCost: amount / 100,
@@ -162,7 +171,7 @@ export const createBooking = async (req: Request, res: Response) => {
 
   let quote: MockQuote;
   try {
-    quote = jwt.verify(clientSecret, mockPaymentKey(), { algorithms: ["HS256"] }) as MockQuote;
+    quote = jwt.verify(clientSecret, mockPaymentKey(), { algorithms: ["HS256"], ignoreExpiration: true }) as MockQuote;
   } catch {
     return res.status(400).json({ message: "Your mock payment quote is invalid or expired. Request a new quote." });
   }
@@ -170,9 +179,15 @@ export const createBooking = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "The mock payment quote does not match this stay." });
   }
 
+  const roomTypeId = quote.roomTypeId || "standard";
+  if ((req.body.roomTypeId || "standard") !== roomTypeId || !Types.ObjectId.isValid(quote.bookingId)) return res.status(400).json({ message: "The quote does not match this room type." });
   const bookingId = new Types.ObjectId(quote.bookingId);
   const stayIdentity = { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId } } };
   const findExisting = () => Hotel.findOne(stayIdentity, { "bookings.$": 1 });
+  const prior = await findExisting();
+  if (prior) return res.status(200).json(prior.bookings[0]);
+  if (!quote.exp || quote.exp * 1000 <= Date.now()) return res.status(400).json({ message: "Your mock payment quote expired. Refresh your total." });
+  if (stay.checkIn < bookingToday()) return res.status(400).json({ message: invalidStayMessage });
   if (paymentOutcome === "declined") {
     const existing = await findExisting();
     if (existing) return res.status(200).json(existing.bookings[0]);
@@ -191,18 +206,17 @@ export const createBooking = async (req: Request, res: Response) => {
     checkOut: stay.checkOut,
     totalCount,
     status: "pending" as const,
+    roomTypeId, roomTypeName: quote.roomTypeName || "Standard room", nightlyRate: quote.nightlyRate,
+    createdAt: new Date(), expiresAt: new Date(Math.min(Date.now() + 86400000, stay.checkIn.getTime() + 86400000)),
     payment: { amount: quote.amount, currency: "USD" as const, status: "paid" as const },
   };
 
   // Inventory and the simulated payment are committed in the same single-document write.
   const updated = await Hotel.findOneAndUpdate({
     _id: hotelId,
-    status: "approved",
-    pricePerNight: quote.nightlyRate,
-    adultCount: { $gte: adultCount },
-    childCount: { $gte: childCount },
+    status: "approved", isPaused: { $ne: true },
     "bookings._id": { $ne: bookingId.toHexString() },
-    $expr: { $gt: [roomsAvailable(stay), 0] },
+    $expr: { $and: [{ $gt: [roomsAvailable(stay, roomTypeId, adultCount, childCount), 0] }, { $eq: [roomRateExpression(roomTypeId), quote.nightlyRate] }] },
   }, { $push: { bookings: booking } }, { returnDocument: "after", projection: { bookings: { $elemMatch: { _id: bookingId } } } });
 
   if (updated) return res.status(201).json(updated.bookings[0]);

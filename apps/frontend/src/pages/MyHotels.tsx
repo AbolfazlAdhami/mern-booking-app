@@ -32,7 +32,7 @@ export default function MyHotels() {
             <h2 className="font-display text-3xl">{hotel.name}</h2>
             <p className="text-sm text-text-secondary">{hotel.city}, {hotel.country} · {formatPrice(hotel.pricePerNight)} / night</p>
             <p className="text-sm text-text-secondary">{hotel.roomCount ?? 1} {(hotel.roomCount ?? 1) === 1 ? "room" : "rooms"} per night</p>
-            <StayStatus status={hotel.status} />
+            <StayStatus status={hotel.status} />{hotel.isPaused && <span className="ml-2 rounded-full bg-accent/10 px-3 py-1 text-sm text-accent">Paused</span>}
             {hotel.status === "rejected" && hotel.rejectionReason && <p className="text-sm text-error">{hotel.rejectionReason}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -40,9 +40,10 @@ export default function MyHotels() {
               const result = await resubmit(hotel._id);
               if (result.data) setNotice(`${hotel.name} was resubmitted for review. It will be visible after approval.`);
             }}>{submission.isLoading && submission.originalArgs === hotel._id ? "Submitting…" : "Resubmit for review"}</button>}
+            <Link to={`/my-hotels/${hotel._id}/inventory`} className={secondaryClass}>Inventory & rates</Link>
             <Link to={`/host-bookings?hotelId=${hotel._id}`} className={secondaryClass}>Reservations</Link>
             <Link to={`/my-hotels/${hotel._id}/edit`} className={secondaryClass}>Edit hotel</Link>
-            {hotel.status === "approved" && <Link to={`/details/${hotel._id}`} className={secondaryClass}>View listing</Link>}
+            {hotel.status === "approved" && !hotel.isPaused && <Link to={`/details/${hotel._id}`} className={secondaryClass}>View listing</Link>}
           </div>
         </article>
       ))}

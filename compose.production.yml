@@ -1,0 +1,75 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: booking
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_password
+      MONGO_INITDB_DATABASE: booking
+    secrets:
+      - mongo_password
+    volumes:
+      - production-mongo:/data/db
+    healthcheck:
+      test: [CMD-SHELL, 'mongosh --quiet --username booking --password "$$(cat /run/secrets/mongo_password)" --authenticationDatabase admin --eval "db.adminCommand({ping:1}).ok" | grep 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  app:
+    image: ${APP_IMAGE:-mern-booking-app:latest}
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      TRUST_PROXY: "1"
+      FRONTEND_URL: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in .env.production}
+      PUBLIC_BASE_URL: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in .env.production}
+      MONGO_HOST: mongo:27017
+      MONGO_DATABASE: booking
+      MONGO_USERNAME: booking
+      MONGO_PASSWORD_FILE: /run/secrets/mongo_password
+      JWT_SECRET_KEY_FILE: /run/secrets/jwt_secret
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      MAIL_FROM: ${MAIL_FROM:-}
+    secrets:
+      - mongo_password
+      - jwt_secret
+      - smtp_password
+    volumes:
+      - production-uploads:/app/apps/backend/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8000"
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: [https]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+secrets:
+  mongo_password:
+    file: ./secrets/mongo_password
+  jwt_secret:
+    file: ./secrets/jwt_secret
+  smtp_password:
+    file: ./secrets/smtp_password
+volumes:
+  production-mongo:
+  production-uploads:
+  caddy-data:
+  caddy-config:

@@ -96,6 +96,10 @@ const openApiDocument = {
       Hotel: {
         type: "object",
         properties: {
+          isPaused: { type: "boolean", description: "Paused listings cannot accept new bookings." },
+          inventoryVersion: { type: "integer", description: "Send the current version when updating inventory." },
+          roomTypes: { type: "array", items: { type: "object", properties: { id: { type: "string" }, name: { type: "string" }, roomCount: { type: "integer" }, pricePerNight: { type: "number" }, adultCount: { type: "integer" }, childCount: { type: "integer" } } } },
+          blockedDates: { type: "array", items: { type: "object", properties: { id: { type: "string" }, checkIn: { type: "string", format: "date" }, checkOut: { type: "string", format: "date" }, roomTypeId: { type: "string" }, note: { type: "string" } } } },
           _id: {
             type: "string"
           },
@@ -185,6 +189,7 @@ const openApiDocument = {
           "totalCount"
         ],
         properties: {
+          roomTypeId: { type: "string", description: "Selected room type. Defaults to standard for legacy listings." },
           firstName: {
             type: "string"
           },
@@ -225,6 +230,8 @@ const openApiDocument = {
           {
             type: "object",
             properties: {
+          roomTypeId: { type: "string" }, roomTypeName: { type: "string" }, nightlyRate: { type: "number" },
+          createdAt: { type: "string", format: "date-time" }, expiresAt: { type: "string", format: "date-time" }, expiredAt: { type: "string", format: "date-time" },
               _id: {
                 type: "string"
               },
@@ -237,7 +244,7 @@ const openApiDocument = {
                   "pending",
                   "approved",
                   "rejected",
-                  "cancelled"
+                  "cancelled", "expired"
                 ]
               },
               payment: {
@@ -787,7 +794,7 @@ const openApiDocument = {
                 "pending",
                 "approved",
                 "rejected",
-                "cancelled"
+                "cancelled", "expired"
               ]
             }
           },
@@ -1057,6 +1064,22 @@ const openApiDocument = {
         }
       }
     },
+    "/my-hotels/{hotelId}/inventory": {
+      put: {
+        tags: ["My hotels"], summary: "Update an owned listing's pause state, room types/rates and blocked dates atomically",
+        security: [{ CookieAuth: [] }], parameters: [{ name: "hotelId", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["version", "isPaused", "roomTypes", "blockedDates"], properties: {
+          version: { type: "integer", minimum: 0 }, isPaused: { type: "boolean" },
+          roomTypes: { type: "array", minItems: 1, maxItems: 20, items: { type: "object" } },
+          blockedDates: { type: "array", maxItems: 100, items: { type: "object" }, description: "Exclusive end dates, up to 366 nights per range; omit roomTypeId to block all rooms." }
+        } } } } },
+        responses: { "200": { description: "Updated hotel with a new inventoryVersion." }, "400": { description: "Invalid room, rate or block data." }, "401": { description: "Sign in required." }, "404": { description: "Owned hotel not found." }, "409": { description: "Stale version or insufficient capacity for active bookings." } }
+      }
+    },
+    "/admin/hotels/{id}": {
+      get: { tags: ["Admin"], summary: "Detailed listing review, including owner contact and all photos/room types", security: [{ CookieAuth: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Hotel and owner profile." }, "403": { description: "Administrator required." }, "404": { description: "Hotel not found." } } }
+    },
+    "/health": { get: { summary: "Application/database readiness", responses: { "200": { description: "Ready." }, "503": { description: "Database unavailable." } } } },
     "/my-hotels/{hotelId}/resubmit": {
       patch: {
         tags: ["My hotels"],
@@ -1235,7 +1258,7 @@ const openApiDocument = {
         tags: [
           "Admin"
         ],
-        summary: "List users",
+        summary: "List users by role, name/email search (q), and optional page (12 per page)",
         security: [
           {
             CookieAuth: []
@@ -1340,7 +1363,7 @@ const openApiDocument = {
         tags: [
           "Admin"
         ],
-        summary: "List hotels, optionally by status",
+        summary: "List hotels by status, name/destination search (q), and optional page (12 per page)",
         security: [
           {
             CookieAuth: []
@@ -1451,7 +1474,7 @@ const openApiDocument = {
         tags: [
           "Admin"
         ],
-        summary: "List bookings, optionally by status",
+        summary: "List bookings by status, guest/hotel/reference search (q), and optional page (12 per page)",
         security: [
           {
             CookieAuth: []

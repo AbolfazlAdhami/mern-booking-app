@@ -30,6 +30,7 @@ const Header = () => {
                 <span className="grid size-8 place-items-center overflow-hidden rounded-full">{user?.avatar ? <img src={user.avatar} alt="" className="size-full object-cover" /> : initials || "?"}</span>
                 Account
               </Link>
+              {user?.role === "admin" && <Link className={HeaderStyle.navLink} to="/admin">Admin</Link>}
               <SignOutButton />
             </>
           ) : (

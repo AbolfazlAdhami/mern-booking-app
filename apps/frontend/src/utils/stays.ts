@@ -20,7 +20,7 @@ export function nextNight(day: string) {
 }
 
 export function stayDates(params: URLSearchParams) {
-  const today = localDate();
+  const today = new Date().toISOString().slice(0, 10);
   const validDay = (value: string | null): value is string =>
     !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0, 10) === value;
@@ -39,7 +39,7 @@ export function guestCount(value: string | null, fallback: number, min: number, 
 
 export function stayQuery(params: URLSearchParams) {
   const stay = new URLSearchParams();
-  for (const key of ["checkIn", "checkOut", "adultCount", "childCount"]) {
+  for (const key of ["checkIn", "checkOut", "adultCount", "childCount", "roomTypeId"]) {
     const value = params.get(key);
     if (value) stay.set(key, value);
   }

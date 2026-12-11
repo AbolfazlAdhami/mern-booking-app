@@ -7,7 +7,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "src/bookings.ts"
+    "src/bookings.ts",
+    "src/rooms.ts"
   ],
   "scripts": {
     "build": "tsc",
@@ -29,6 +30,11 @@
       "types": "./dist/bookings.d.ts",
       "browser": "./src/bookings.ts",
       "default": "./dist/bookings.js"
+    },
+    "./rooms": {
+      "types": "./dist/rooms.d.ts",
+      "browser": "./src/rooms.ts",
+      "default": "./dist/rooms.js"
     }
   }
 }

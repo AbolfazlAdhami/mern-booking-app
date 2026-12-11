@@ -31,3 +31,8 @@ coverage
 
 # private development email outbox
 .local/
+
+# deployment secrets and backups
+secrets/
+backups/
+!.env.production.example

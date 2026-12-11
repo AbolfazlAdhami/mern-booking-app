@@ -38,3 +38,4 @@ node scripts/tests/booking-flow.mjs
 node scripts/tests/account-flow.mjs
 node scripts/tests/favorites-flow.mjs
 
+node scripts/tests/inventory-admin-flow.mjs
