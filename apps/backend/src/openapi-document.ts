@@ -1103,11 +1103,36 @@ const openApiDocument = {
       }
     },
     "/my-bookings/{hotelId}/{bookingId}": {
+      get: {
+        tags: ["My bookings"],
+        summary: "View one reservation belonging to the signed-in guest",
+        security: [{ CookieAuth: [] }],
+        parameters: [
+          { name: "hotelId", in: "path", required: true, schema: { type: "string" } },
+          { name: "bookingId", in: "path", required: true, schema: { type: "string" } }
+        ],
+        responses: {
+          "200": {
+            description: "Property, owned booking, and stable MB- reference. Other guests' bookings are excluded.",
+            content: { "application/json": { schema: {
+              type: "object",
+              properties: {
+                hotel: { $ref: "#/components/schemas/Hotel" },
+                booking: { $ref: "#/components/schemas/Booking" },
+                reference: { type: "string", description: "MB- followed by the full uppercase booking ID." }
+              }
+            } } }
+          },
+          "400": { description: "Invalid hotel or booking ID." },
+          "401": { description: "Sign in required." },
+          "404": { description: "Booking not found or belongs to another guest." }
+        }
+      },
       delete: {
         tags: [
           "My bookings"
         ],
-        summary: "Delete one of the current user's bookings",
+        summary: "Cancel one of the current user's bookings and refund mock payment",
         security: [
           {
             CookieAuth: []
@@ -1133,7 +1158,7 @@ const openApiDocument = {
         ],
         responses: {
           "200": {
-            description: "Booking deleted."
+            description: "Booking cancelled. Its history and reference are retained."
           },
           "400": {
             description: "Invalid hotel or booking ID."

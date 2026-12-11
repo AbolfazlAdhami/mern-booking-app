@@ -8,6 +8,7 @@ import HostBookings from "pages/HostBookings";
 import Home from "pages/Home";
 import HotelBooking from "pages/HotelBooking";
 import HotelDetails from "pages/HotelDetails";
+import BookingDetails from "pages/BookingDetails";
 import MyBookings from "pages/MyBookings";
 import MyHotels from "pages/MyHotels";
 import Register from "pages/Register";
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/search" element={<Layout><Search /></Layout>} />
         <Route path="/details/:hotelId" element={<Layout><HotelDetails /></Layout>} />
         <Route path="/details/:hotelId/booking" element={<Layout><RequireSession><HotelBooking /></RequireSession></Layout>} />
+        <Route path="/my-bookings/:hotelId/:bookingId" element={<Layout><RequireSession><BookingDetails /></RequireSession></Layout>} />
         <Route path="/my-bookings" element={<Layout><RequireSession><MyBookings /></RequireSession></Layout>} />
         <Route path="/host-bookings" element={<Layout><RequireSession><HostBookings /></RequireSession></Layout>} />
         <Route path="/my-hotels" element={<Layout><RequireSession><MyHotels /></RequireSession></Layout>} />

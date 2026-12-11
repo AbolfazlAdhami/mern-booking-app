@@ -117,3 +117,5 @@ export type SearchParams = {
   maxPrice?: string;
   sortOption?: string;
 };
+
+export type BookingDetails = { hotel: PublicHotel; booking: BookingType; reference: string };

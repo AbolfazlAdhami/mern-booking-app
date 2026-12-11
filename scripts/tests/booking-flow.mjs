@@ -1,3 +1,5 @@
+import { bookingReference, isPastBooking } from "@mern-booking/shared/bookings";
+import mongoose from "mongoose";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
 import { createHmac } from "node:crypto";
@@ -311,3 +313,58 @@ expect(await request(resubmitPath, { method: "PATCH", cookie: first.cookie }), 4
 const resubmitLog = expect(await request("/api/admin/audit-logs", { cookie: admin.cookie }), 200);
 assert.ok(resubmitLog.some((item) => item.action === "resubmit_hotel" && item.targetId === photoHotel._id));
 console.log("Passed: owner-only rejected listing resubmission, concurrent requests, cleared reason, admin review queue, unpublished pending listing, and approval.");
+
+
+// Guest-only details, stable references, historical payment totals and date boundaries.
+const detailPath = `/api/my-bookings/${listing._id}/${toApprove._id}`;
+expect(await request(detailPath), 401);
+expect(await request(detailPath, { cookie: first.cookie }), 404); // Host is not the guest.
+expect(await request(detailPath, { cookie: otherHost.cookie }), 404);
+expect(await request(`/api/my-bookings/${hotel._id}/${toApprove._id}`, { cookie: second.cookie }), 404);
+expect(await request(`/api/my-bookings/invalid/${toApprove._id}`, { cookie: second.cookie }), 400);
+const guestDetail = expect(await request(detailPath, { cookie: second.cookie }), 200);
+assert.equal(guestDetail.reference, bookingReference(toApprove._id));
+assert.equal(guestDetail.booking._id, toApprove._id);
+assert.equal(guestDetail.booking.status, "approved");
+assert.ok(!("bookings" in guestDetail.hotel));
+assert.equal(guestDetail.hotel._id, listing._id);
+assert.equal(bookingReference(toApprove._id), bookingReference(toApprove._id.toUpperCase()));
+assert.notEqual(bookingReference(toApprove._id), bookingReference(toReject._id));
+expect(await request(ownedListingPath, { method: "PUT", cookie: first.cookie, data: { pricePerNight: 777 } }), 200);
+const priceIndependent = expect(await request(detailPath, { cookie: second.cookie }), 200);
+assert.equal(priceIndependent.booking.payment.amount, toApprove.payment.amount);
+expect(await request("/api/admin/hotels/" + listing._id + "/reject", { method: "PATCH", cookie: admin.cookie, data: { reason: "Test hidden property" } }), 200);
+const hiddenDetail = expect(await request(detailPath, { cookie: second.cookie }), 200);
+assert.equal(hiddenDetail.hotel.status, "rejected");
+assert.equal(hiddenDetail.reference, guestDetail.reference);
+expect(await request(detailPath, { method: "DELETE", cookie: second.cookie }), 200);
+const cancelledDetail = expect(await request(detailPath, { cookie: second.cookie }), 200);
+assert.equal(cancelledDetail.reference, guestDetail.reference);
+assert.equal(cancelledDetail.booking.status, "cancelled");
+assert.equal(cancelledDetail.booking.payment.status, "refunded");
+const rejectedDetail = expect(await request(`/api/my-bookings/${listing._id}/${toReject._id}`, { cookie: second.cookie }), 200);
+assert.equal(rejectedDetail.booking.rejectionReason, "Unable to accommodate this stay");
+assert.equal(isPastBooking("2026-12-10T00:00:00.000Z", "2026-12-11"), true);
+assert.equal(isPastBooking("2026-12-11T00:00:00.000Z", "2026-12-11"), true);
+assert.equal(isPastBooking("2026-12-12T00:00:00.000Z", "2026-12-11"), false);
+assert.equal(isPastBooking(new Date("2026-12-12T00:00:00Z"), "2026-12-11"), false);
+// Insert historical fixtures directly, without allowing past dates through checkout.
+await mongoose.connect(process.env.MONGODB_CONNECTION_STRING);
+const historicalId = new mongoose.Types.ObjectId();
+const secondUser = expect(await request("/api/users/me", { cookie: second.cookie }), 200);
+await mongoose.connection.collection("hotels").updateOne({ _id: new mongoose.Types.ObjectId(listing._id) }, { $push: { bookings: {
+  _id: historicalId, userId: secondUser._id, firstName: "Past", lastName: "Guest", email: second.email,
+  adultCount: 1, childCount: 0, totalCount: 1, checkIn: new Date(day(-3)), checkOut: new Date(day(-1)), status: "approved",
+} } });
+await mongoose.disconnect();
+const historicalPath = `/api/my-bookings/${listing._id}/${historicalId}`;
+const historical = expect(await request(historicalPath, { cookie: second.cookie }), 200);
+assert.equal(historical.reference, bookingReference(historicalId.toString()));
+assert.ok(!historical.booking.payment);
+const history = expect(await request("/api/my-bookings", { cookie: second.cookie }), 200).flatMap((item) => item.bookings);
+assert.ok(history.some((item) => isPastBooking(item.checkOut, day(0))));
+assert.ok(history.some((item) => !isPastBooking(item.checkOut, day(0))));
+const pageResponse = await fetch(base + `/my-bookings/${listing._id}/${toApprove._id}`);
+assert.equal(pageResponse.status, 200);
+assert.ok((await pageResponse.text()).includes('id="root"'));
+console.log("Passed: guest-only details, non-leaking response, stable references, hidden properties, historical totals, cancellation/refund, past/upcoming boundaries, legacy payment fallback and direct page reload.");

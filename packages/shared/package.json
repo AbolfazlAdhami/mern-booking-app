@@ -6,7 +6,8 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "src/bookings.ts"
   ],
   "scripts": {
     "build": "tsc",
@@ -18,5 +19,16 @@
   },
   "devDependencies": {
     "typescript": "^5.9.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bookings": {
+      "types": "./dist/bookings.d.ts",
+      "browser": "./src/bookings.ts",
+      "default": "./dist/bookings.js"
+    }
   }
 }

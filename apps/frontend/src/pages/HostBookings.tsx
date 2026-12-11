@@ -1,3 +1,4 @@
+import { bookingReference } from "@mern-booking/shared/bookings";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import QueryError from "@/components/QueryError";
@@ -36,7 +37,7 @@ function Reservation({ hotelId, hotelName, booking, onReviewed }: { hotelId: str
           </div>
           <div className="text-sm sm:text-right">
             <p className="font-label text-xs text-text-secondary">Reference</p>
-            <p className="mt-1 break-all font-label text-xs">{booking._id}</p>
+            <p className="mt-1 break-all font-label text-xs">{bookingReference(booking._id)}</p>
           </div>
         </div>
         <dl className="grid gap-4 rounded-xl bg-canvas p-4 text-sm sm:grid-cols-3">

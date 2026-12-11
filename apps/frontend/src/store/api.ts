@@ -1,6 +1,6 @@
 import { createApi, type BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import axios, { type AxiosRequestConfig } from "axios";
-import type { AccessLogType, AuditLogType, BookingType, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
+import type { AccessLogType, AuditLogType, BookingDetails, BookingType, HotelAvailability, HotelSearchResponse, HotelStatus, HotelType, PaymentIntentResponse, PublicHotel, RegisterFormData, SearchParams, SignInFormData, StayRange, UserType } from "@/types";
 import { axiosInstance } from "@/utils/axiosInstance";
 
 type ApiRequest = Pick<AxiosRequestConfig, "method" | "data" | "params"> & { url: string };
@@ -132,6 +132,10 @@ export const api = createApi({
       query: () => ({ url: "/api/my-bookings" }),
       providesTags: ["MyBookings"],
     }),
+    getMyBookingDetails: builder.query<BookingDetails, BookingRef>({
+      query: ({ hotelId, bookingId }) => ({ url: `/api/my-bookings/${hotelId}/${bookingId}` }),
+      providesTags: ["MyBookings"],
+    }),
     createBooking: builder.mutation<BookingType, NewBooking>({
       query: ({ hotelId, ...data }) => ({ url: `/api/hotels/${hotelId}/bookings`, method: "POST", data }),
       invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "MyHotels", "HostBookings", "AdminBookings", "Availability"]),
@@ -214,6 +218,7 @@ export const {
   useGetHostBookingsQuery,
   useReviewHostBookingMutation,
   useGetMyBookingsQuery,
+  useGetMyBookingDetailsQuery,
   useCreateBookingMutation,
   useDeleteMyBookingMutation,
   useCreatePaymentIntentMutation,

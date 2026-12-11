@@ -210,3 +210,22 @@ Hotel details display photos in cover order with swipe scrolling, thumbnails,
 previous/next controls, arrow-key navigation, and a full-size viewer that closes
 with Escape. Empty collections display a placeholder. The regression script
 covers photo references, stale edits, uploads/removal, ownership and resubmission.
+
+## Booking history and details
+
+**My Bookings** offers Upcoming, Past, and All stays, plus a status filter.
+Upcoming includes ongoing stays; bookings move to Past on the checkout date,
+using the guest's local calendar date. Cancelled and rejected requests remain
+under their original travel dates. Filters are preserved in the URL and when
+returning from a booking details page.
+
+Every booking has a stable reference: `MB-` followed by its full uppercase ID.
+References are derived from existing IDs, so older reservations work without
+migration. The host reservations view uses the same reference.
+
+`/my-bookings/:hotelId/:bookingId` shows the itinerary, guest contact, recorded
+mock payment, status/rejection reason, reference copying, and cancellation with
+confirmation. Prices come from the original payment record; legacy reservations
+without payments show a fallback. Details remain available if a property is
+hidden from public search. `GET /api/my-bookings/:hotelId/:bookingId` requires
+the signed-in guest to own the booking and excludes other guests' reservations.

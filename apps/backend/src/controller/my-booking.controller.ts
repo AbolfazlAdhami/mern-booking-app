@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { ROOM_HOLDING_STATUSES } from "../utils/availability";
 import Hotel from "../models/hotel";
-import { HotelType } from "@mern-booking/shared";
+import { bookingReference, HotelType } from "@mern-booking/shared";
 
 export const getMyBookings = async (req: Request, res: Response) => {
   try {
@@ -24,6 +24,23 @@ export const getMyBookings = async (req: Request, res: Response) => {
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Something went wrong!" });
+  }
+};
+
+export const getMyBookingDetails = async (req: Request, res: Response) => {
+  try {
+    const hotelId = String(req.params.hotelId);
+    const bookingId = String(req.params.bookingId);
+    const hotel = await Hotel.findOne({
+      _id: hotelId,
+      bookings: { $elemMatch: { _id: bookingId, userId: req.userId } },
+    }).lean();
+    if (!hotel) return res.status(404).json({ message: "Booking not found." });
+    const { bookings, ...property } = hotel;
+    const booking = bookings.find((item) => item._id.toString() === bookingId && item.userId === req.userId)!;
+    return res.json({ hotel: property, booking, reference: bookingReference(booking._id.toString()) });
+  } catch {
+    return res.status(500).json({ message: "Could not load booking details." });
   }
 };
 
