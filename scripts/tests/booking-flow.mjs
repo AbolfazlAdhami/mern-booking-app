@@ -181,3 +181,71 @@ for (let index = 0; index < 12; index++) {
   if (race[1].status === 201) expect(await request("/api/my-bookings/" + listing._id + "/" + race[1].data._id, { method: "DELETE", cookie: first.cookie }), 200);
 }
 console.log("Passed: 12 concurrent capacity-reduction and reservation races without overbooking.");
+
+// Hosts review only reservations for their own properties.
+expect(await updateCapacity(first, 2), 200);
+const hostList = (account, query = "") => request("/api/my-hotels/bookings" + query, { cookie: account.cookie });
+const hostReview = (account, id, action, data = {}) => request(`/api/my-hotels/${listing._id}/bookings/${id}/${action}`, { method: "PATCH", cookie: account.cookie, data });
+expect(await request("/api/my-hotels/bookings"), 401);
+expect(await request(`/api/my-hotels/${listing._id}/bookings/${firstNightBooking._id}/approve`, { method: "PATCH" }), 401);
+assert.equal(expect(await hostList(otherHost), 200).length, 0);
+expect(await hostList(first, "?status=invalid"), 400);
+expect(await hostList(first, "?hotelId=invalid"), 400);
+expect(await request(`/api/my-hotels/not-an-id/bookings/${firstNightBooking._id}/approve`, { method: "PATCH", cookie: first.cookie }), 400);
+const hostStay = { checkIn: day(20), checkOut: day(22) };
+async function guestReservation(range = hostStay) {
+  const quote = expect(await request(quotePath, { method: "POST", cookie: second.cookie, data: range }), 200);
+  return expect(await request(twoRoomsPath + "/bookings", { method: "POST", cookie: second.cookie, data: { ...range, firstName: "Guest", lastName: "Visitor", email: second.email, adultCount: 1, childCount: 0, totalCount: 1, clientSecret: quote.clientSecret, paymentOutcome: "success" } }), 201);
+}
+const hostAvailable = async () => expect(await request(twoRoomsPath + "/availability?" + new URLSearchParams(hostStay)), 200).roomsAvailable;
+const toApprove = await guestReservation();
+const toReject = await guestReservation();
+assert.equal(await hostAvailable(), 0);
+const pendingHostList = expect(await hostList(first, `?status=pending&hotelId=${listing._id}`), 200);
+assert.ok(pendingHostList.some((item) => item.booking._id === toApprove._id && item.booking.email === second.email));
+assert.ok(pendingHostList.every((item) => item.hotelId === listing._id && item.booking.status === "pending"));
+assert.equal(expect(await hostList(otherHost, `?hotelId=${listing._id}`), 200).length, 0);
+for (const stranger of [otherHost, second]) {
+  expect(await hostReview(stranger, toApprove._id, "approve"), 404);
+  expect(await hostReview(stranger, toReject._id, "reject", { reason: "Unauthorized" }), 404);
+}
+expect(await hostReview(first, toReject._id, "reject", { reason: "x".repeat(501) }), 400);
+expect(await hostReview(first, toReject._id, "reject", { reason: 123 }), 400);
+const hostApproved = expect(await hostReview(first, toApprove._id, "approve"), 200).booking;
+assert.equal(hostApproved.status, "approved");
+assert.equal(hostApproved.payment.status, "paid");
+assert.equal(await hostAvailable(), 0);
+const hostRejected = expect(await hostReview(first, toReject._id, "reject", { reason: "  Unable to accommodate this stay  " }), 200).booking;
+assert.equal(hostRejected.status, "rejected");
+assert.equal(hostRejected.rejectionReason, "Unable to accommodate this stay");
+assert.equal(hostRejected.payment.status, "refunded");
+assert.equal(await hostAvailable(), 1);
+expect(await hostReview(first, toReject._id, "approve"), 409);
+expect(await hostReview(first, toApprove._id, "reject"), 409);
+const guestView = expect(await request("/api/my-bookings", { cookie: second.cookie }), 200).find((item) => item._id === listing._id).bookings;
+assert.equal(guestView.find((item) => item._id === toApprove._id).status, "approved");
+assert.equal(guestView.find((item) => item._id === toReject._id).payment.status, "refunded");
+assert.equal(guestView.find((item) => item._id === toReject._id).rejectionReason, hostRejected.rejectionReason);
+const audit = expect(await request("/api/admin/audit-logs", { cookie: admin.cookie }), 200);
+assert.ok(audit.some((item) => item.action === "approve_booking" && item.targetId === toApprove._id));
+assert.ok(audit.some((item) => item.action === "reject_booking" && item.targetId === toReject._id));
+const competingDecision = await guestReservation();
+const decisions = await Promise.all([
+  hostReview(first, competingDecision._id, "reject", { reason: "Host decision" }),
+  moderate(competingDecision._id, "approve"),
+]);
+assert.deepEqual(decisions.map((item) => item.status).sort(), [200, 409]);
+const decision = decisions.find((item) => item.status === 200).data.booking;
+assert.equal(decision.payment.status, decision.status === "rejected" ? "refunded" : "paid");
+const cancelRace = await guestReservation({ checkIn: day(25), checkOut: day(26) });
+const cancellations = await Promise.all([
+  hostReview(first, cancelRace._id, "approve"),
+  request(`/api/my-bookings/${listing._id}/${cancelRace._id}`, { method: "DELETE", cookie: second.cookie }),
+]);
+assert.ok([200, 409].includes(cancellations[0].status));
+expect(cancellations[1], 200);
+const cancelledHostView = expect(await hostList(first, "?status=cancelled"), 200).find((item) => item.booking._id === cancelRace._id);
+assert.equal(cancelledHostView.booking.payment.status, "refunded");
+expect(await hostReview(first, cancelRace._id, "approve"), 409);
+expect(await hostReview(first, cancelRace._id, "reject"), 409);
+console.log("Passed: host-only reservations, filtering, validation, approval, rejection reason/refund, guest status, audit trail, competing decisions, and cancellation race.");

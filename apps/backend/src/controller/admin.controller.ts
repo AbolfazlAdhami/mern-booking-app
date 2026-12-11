@@ -1,3 +1,4 @@
+import { moderateBooking } from "./booking-review";
 import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import Hotel from "../models/hotel";
@@ -103,35 +104,6 @@ export const getAdminBookings = async (req: Request, res: Response) => {
     return res.status(500).json({ message: "Something went wrong" });
   }
 };
-
-async function moderateBooking(req: Request, res: Response, status: "approved" | "rejected") {
-  try {
-    const { hotelId, bookingId } = req.params;
-    const existing = await Hotel.findById(hotelId);
-    const booking = existing?.bookings.find((item) => item._id.toString() === bookingId);
-    if (!booking) return res.status(404).json({ message: "Booking not found" });
-
-    const rejected = status === "rejected";
-    const hotel = await Hotel.findOneAndUpdate(
-      { _id: hotelId, bookings: { $elemMatch: { _id: bookingId, status: "pending" } } },
-      {
-        $set: {
-          "bookings.$.status": status,
-          ...(rejected && req.body?.reason && { "bookings.$.rejectionReason": req.body.reason }),
-          ...(rejected && booking.payment && { "bookings.$.payment.status": "refunded" }),
-        },
-      },
-      { returnDocument: "after" },
-    );
-    if (!hotel) return res.status(409).json({ message: "Only pending bookings can be reviewed." });
-
-    const action = rejected ? "reject_booking" : "approve_booking";
-    await logAction(req.userId, action, "booking", booking._id.toString(), rejected ? req.body?.reason : hotel.name);
-    return res.json({ hotel, booking: hotel.bookings.find((item) => item._id.toString() === bookingId) });
-  } catch {
-    return res.status(500).json({ message: "Something went wrong" });
-  }
-}
 
 export const approveBooking = (req: Request, res: Response) => moderateBooking(req, res, "approved");
 export const rejectBooking = (req: Request, res: Response) => moderateBooking(req, res, "rejected");

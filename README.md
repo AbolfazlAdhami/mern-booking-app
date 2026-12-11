@@ -171,3 +171,18 @@ Checks cover hotel validation, room capacity changes racing with reservations,
 adjacent stays, payment decline and retries, expired quotes, price changes,
 quote refresh, cancellation, refunds, and approval. These are API checks;
 browser interactions are not automated by this script.
+
+## Host reservations
+
+Signed-in hosts can open **Reservations** (`/host-bookings`) or use the
+Reservations link on a hotel in **My Hotels**. Filter by hotel and booking
+status, approve pending requests, or reject them with an optional reason.
+Rejection releases inventory and refunds the mock payment. Guests see their
+updated booking status and rejection reason in **My Bookings**.
+
+The API lists reservations at `GET /api/my-hotels/bookings` (optional `status`
+and `hotelId` filters). Decisions use
+`PATCH /api/my-hotels/:hotelId/bookings/:bookingId/approve` or `/reject`.
+Every decision checks hotel ownership and the pending status atomically;
+admins retain their existing review endpoints. The booking regression script
+also checks host ownership, refunds, and competing host/admin decisions.

@@ -9,7 +9,7 @@ type PublicUser = Omit<UserType, "password">;
 type MessageResponse = { message: string };
 type Session = { userId: string };
 type BookingRef = { hotelId: string; bookingId: string };
-type AdminBooking = { hotelId: string; hotelName: string; booking: BookingType };
+type HotelBookingRecord = { hotelId: string; hotelName: string; booking: BookingType };
 type ModeratedBooking = { hotel: HotelType; booking: BookingType };
 type NewBooking = Pick<BookingType, "firstName" | "lastName" | "email" | "adultCount" | "childCount" | "totalCount"> & StayRange & { hotelId: string; clientSecret: string; paymentOutcome: "success" | "declined" };
 
@@ -41,7 +41,7 @@ const axiosBaseQuery: BaseQueryFn<ApiRequest, unknown, ApiError> = async (reques
   }
 };
 
-const sessionTags = ["Auth", "User", "MyHotels", "MyBookings", "AdminUsers", "AdminHotels", "AdminBookings", "AuditLogs", "AccessLogs"] as const;
+const sessionTags = ["Auth", "User", "HostBookings", "MyHotels", "MyBookings", "AdminUsers", "AdminHotels", "AdminBookings", "AuditLogs", "AccessLogs"] as const;
 
 export const api = createApi({
   reducerPath: "api",
@@ -113,17 +113,28 @@ export const api = createApi({
       query: ({ hotelId, data }) => ({ url: `/api/my-hotels/${hotelId}`, method: "PUT", data }),
       invalidatesTags: (_result, error) => (error ? [] : ["MyHotels", "AdminHotels", "Hotel", "Availability"]),
     }),
+    getHostBookings: builder.query<HotelBookingRecord[], void>({
+      query: () => ({ url: "/api/my-hotels/bookings" }),
+      providesTags: ["HostBookings"],
+    }),
+    reviewHostBooking: builder.mutation<ModeratedBooking, BookingRef & { action: "approve" | "reject"; reason?: string }>({
+      query: ({ hotelId, bookingId, action, reason }) => ({
+        url: `/api/my-hotels/${hotelId}/bookings/${bookingId}/${action}`,
+        method: "PATCH", data: { reason },
+      }),
+      invalidatesTags: ["HostBookings", "MyHotels", "MyBookings", "AdminBookings", "AuditLogs", "Availability"],
+    }),
     getMyBookings: builder.query<HotelType[], void>({
       query: () => ({ url: "/api/my-bookings" }),
       providesTags: ["MyBookings"],
     }),
     createBooking: builder.mutation<BookingType, NewBooking>({
       query: ({ hotelId, ...data }) => ({ url: `/api/hotels/${hotelId}/bookings`, method: "POST", data }),
-      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "AdminBookings", "Availability"]),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "MyHotels", "HostBookings", "AdminBookings", "Availability"]),
     }),
     deleteMyBooking: builder.mutation<MessageResponse & { bookingId: string }, BookingRef>({
       query: ({ hotelId, bookingId }) => ({ url: `/api/my-bookings/${hotelId}/${bookingId}`, method: "DELETE" }),
-      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "AdminBookings", "Availability"]),
+      invalidatesTags: (_result, error) => (error ? [] : ["MyBookings", "MyHotels", "HostBookings", "AdminBookings", "Availability"]),
     }),
     createPaymentIntent: builder.mutation<PaymentIntentResponse, { hotelId: string } & StayRange>({
       query: ({ hotelId, ...dates }) => ({
@@ -156,7 +167,7 @@ export const api = createApi({
       }),
       invalidatesTags: (_result, error) => (error ? [] : ["AdminHotels", "MyHotels", "Hotel", "AuditLogs"]),
     }),
-    getAdminBookings: builder.query<AdminBooking[], BookingType["status"] | void>({
+    getAdminBookings: builder.query<HotelBookingRecord[], BookingType["status"] | void>({
       query: (status) => ({ url: "/api/admin/bookings", params: { status } }),
       providesTags: ["AdminBookings"],
     }),
@@ -166,7 +177,7 @@ export const api = createApi({
         method: "PATCH",
         data: { reason },
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["AdminBookings", "MyBookings", "AuditLogs", "Availability"]),
+      invalidatesTags: (_result, error) => (error ? [] : ["AdminBookings", "HostBookings", "MyHotels", "MyBookings", "AuditLogs", "Availability"]),
     }),
     getAuditLogs: builder.query<AuditLogType[], void>({
       query: () => ({ url: "/api/admin/audit-logs" }),
@@ -195,6 +206,8 @@ export const {
   useGetMyHotelByIdQuery,
   useAddMyHotelMutation,
   useUpdateMyHotelMutation,
+  useGetHostBookingsQuery,
+  useReviewHostBookingMutation,
   useGetMyBookingsQuery,
   useCreateBookingMutation,
   useDeleteMyBookingMutation,

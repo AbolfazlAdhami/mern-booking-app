@@ -39,6 +39,7 @@ const Header = () => {
               <Link className={HeaderStyle.navLink} to="/my-hotels">
                 My Hotels
               </Link>
+              <Link className={HeaderStyle.navLink} to="/host-bookings">Reservations</Link>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 className="flex items-center justify-center w-10 h-10 rounded-full bg-surface-secondary hover:bg-primary/15 overflow-hidden text-primary"

@@ -6,7 +6,7 @@ import { useDeleteMyBookingMutation, useGetMyBookingsQuery } from "@/store/api";
 import { formatPrice, formatStayDate, primaryClass, secondaryClass } from "@/utils/stays";
 
 export default function MyBookings() {
-  const bookings = useGetMyBookingsQuery(undefined, { refetchOnMountOrArgChange: true });
+  const bookings = useGetMyBookingsQuery(undefined, { refetchOnMountOrArgChange: true, pollingInterval: 15000 });
   const [remove, deletion] = useDeleteMyBookingMutation();
   const [confirmation, setConfirmation] = useState<string>();
   const [removed, setRemoved] = useState(false);

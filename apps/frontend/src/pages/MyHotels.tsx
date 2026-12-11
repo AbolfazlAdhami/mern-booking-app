@@ -31,6 +31,7 @@ export default function MyHotels() {
             {hotel.status === "rejected" && hotel.rejectionReason && <p className="text-sm text-error">{hotel.rejectionReason}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link to={`/host-bookings?hotelId=${hotel._id}`} className={secondaryClass}>Reservations</Link>
             <Link to={`/my-hotels/${hotel._id}/edit`} className={secondaryClass}>Edit hotel</Link>
             {hotel.status === "approved" && <Link to={`/details/${hotel._id}`} className={secondaryClass}>View listing</Link>}
           </div>

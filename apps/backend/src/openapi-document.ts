@@ -708,6 +708,164 @@ const openApiDocument = {
         }
       }
     },
+    "/my-hotels/bookings": {
+      "get": {
+        "tags": [
+          "My hotels"
+        ],
+        "summary": "List reservations for hotels owned by the signed-in user",
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "hotelId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hotel IDs, names, and booking records for owned hotels only."
+          },
+          "400": {
+            "description": "Invalid filter."
+          },
+          "401": {
+            "description": "Sign in required."
+          }
+        }
+      }
+    },
+    "/my-hotels/{hotelId}/bookings/{bookingId}/approve": {
+      "patch": {
+        "tags": [
+          "My hotels"
+        ],
+        "summary": "Approve a pending reservation for an owned hotel",
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated hotel and booking. Rejection refunds mock payment and releases inventory."
+          },
+          "400": {
+            "description": "Invalid ID or rejection reason."
+          },
+          "401": {
+            "description": "Sign in required."
+          },
+          "404": {
+            "description": "Booking not found in an owned hotel."
+          },
+          "409": {
+            "description": "Only pending bookings can be reviewed."
+          }
+        }
+      }
+    },
+    "/my-hotels/{hotelId}/bookings/{bookingId}/reject": {
+      "patch": {
+        "tags": [
+          "My hotels"
+        ],
+        "summary": "Reject a pending reservation for an owned hotel",
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "hotelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated hotel and booking. Rejection refunds mock payment and releases inventory."
+          },
+          "400": {
+            "description": "Invalid ID or rejection reason."
+          },
+          "401": {
+            "description": "Sign in required."
+          },
+          "404": {
+            "description": "Booking not found in an owned hotel."
+          },
+          "409": {
+            "description": "Only pending bookings can be reviewed."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/my-hotels": {
       get: {
         tags: [

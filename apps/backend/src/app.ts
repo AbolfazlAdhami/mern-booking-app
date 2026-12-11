@@ -48,7 +48,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use("/api", apiRouter);
 app.get([
   "/search", "/details/:hotelId", "/details/:hotelId/booking",
-  "/my-bookings", "/my-hotels", "/my-hotels/new", "/my-hotels/:hotelId/edit",
+  "/host-bookings", "/my-bookings", "/my-hotels", "/my-hotels/new", "/my-hotels/:hotelId/edit",
   "/sign-in", "/register", "/admin",
 ], (_req, res) => res.sendFile(path.join(frontendDirectory, "index.html")));
 app.use(notFoundHandler);
