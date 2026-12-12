@@ -1,12 +1,7 @@
 import { ErrorRequestHandler, NextFunction, Request, Response } from "express";
 
 /** Central error serializer; retain safe client errors while hiding internals. */
-export const errorHandler: ErrorRequestHandler = (
-  error: Error & { status?: number; statusCode?: number; type?: string },
-  _req: Request,
-  res: Response,
-  _next: NextFunction,
-) => {
+export const errorHandler: ErrorRequestHandler = (error: Error & { status?: number; statusCode?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {
   const isMulterError = error.name === "MulterError";
   const isUnsupportedFile = error.message.startsWith("Unsupported file type");
   const isPayloadError = error.type === "entity.parse.failed";

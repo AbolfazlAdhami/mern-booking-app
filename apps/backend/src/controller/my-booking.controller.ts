@@ -65,9 +65,7 @@ export const deleteMyBooking = async (req: Request, res: Response) => {
     }
 
     // Only the owner may delete their booking; treat someone else's booking as not found.
-    const booking = hotel.bookings.find(
-      (candidate) => candidate._id.toString() === bookingId && candidate.userId === req.userId,
-    );
+    const booking = hotel.bookings.find((candidate) => candidate._id.toString() === bookingId && candidate.userId === req.userId);
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
     }
@@ -85,7 +83,8 @@ export const deleteMyBooking = async (req: Request, res: Response) => {
     );
     if (!updated.matchedCount) {
       const cancelled = await Hotel.exists({
-        _id: hotelId, bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: "cancelled" } },
+        _id: hotelId,
+        bookings: { $elemMatch: { _id: bookingId, userId: req.userId, status: "cancelled" } },
       });
       if (!cancelled) return res.status(409).json({ message: "This booking can no longer be cancelled." });
     }

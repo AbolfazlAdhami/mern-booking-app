@@ -42,4 +42,3 @@ export async function moderateBooking(req: Request, res: Response, status: "appr
     return res.status(500).json({ message: "Something went wrong" });
   }
 }
-

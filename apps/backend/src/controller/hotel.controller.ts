@@ -10,7 +10,9 @@ import type { HotelAvailability, HotelSearchQuery, HotelSearchResponse, PaymentI
 
 export const getAllHotels = async (_req: Request, res: Response) => {
   try {
-    const hotels = await Hotel.find({ status: "approved", isPaused: { $ne: true } }).select("-bookings").sort({ lastUpdated: -1, _id: 1 });
+    const hotels = await Hotel.find({ status: "approved", isPaused: { $ne: true } })
+      .select("-bookings")
+      .sort({ lastUpdated: -1, _id: 1 });
     return res.json({ data: hotels, metadata: { total: hotels.length } });
   } catch (error) {
     console.error("errors", error);
@@ -46,10 +48,22 @@ export const searchHotels = async (req: Request, res: Response) => {
     const skip = (pageNumber - 1) * pageSize;
     const approvedQuery = {
       ...query,
-      status: "approved" as const, isPaused: { $ne: true },
-      ...(stay && { $expr: { $gt: [roomsAvailable(stay, undefined, Math.max(1, Number(req.query.adultCount) || 1), Math.max(0, Number(req.query.childCount) || 0), req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : 1000000), 0] } }),
+      status: "approved" as const,
+      isPaused: { $ne: true },
+      ...(stay && {
+        $expr: {
+          $gt: [
+            roomsAvailable(stay, undefined, Math.max(1, Number(req.query.adultCount) || 1), Math.max(0, Number(req.query.childCount) || 0), req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : 1000000),
+            0,
+          ],
+        },
+      }),
     };
-    const hotels = await Hotel.find(approvedQuery).select("-bookings").sort({ ...sortOptions, _id: 1 }).skip(skip).limit(pageSize);
+    const hotels = await Hotel.find(approvedQuery)
+      .select("-bookings")
+      .sort({ ...sortOptions, _id: 1 })
+      .skip(skip)
+      .limit(pageSize);
     const total = await Hotel.countDocuments(approvedQuery);
 
     const response: HotelSearchResponse = {
@@ -97,7 +111,9 @@ type MockQuote = {
 };
 
 function mockPaymentKey() {
-  return createHmac("sha256", process.env.JWT_SECRET_KEY as string).update("mock-booking-payment").digest();
+  return createHmac("sha256", process.env.JWT_SECRET_KEY as string)
+    .update("mock-booking-payment")
+    .digest();
 }
 
 const soldOut = "No rooms are available for the full stay. Please choose different dates.";
@@ -110,7 +126,13 @@ export const getHotelAvailability = async (req: Request, res: Response) => {
 
   const [availability] = await Hotel.aggregate<HotelAvailability>([
     { $match: { _id: new Types.ObjectId(hotelId), status: "approved", isPaused: { $ne: true } } },
-    { $project: { _id: 0, roomsAvailable: roomsAvailable(stay), roomTypes: { $map: { input: roomTypesExpression(), as: "offered", in: { $mergeObjects: ["$$offered", { roomsAvailable: roomsAvailable(stay, "$$offered.id") }] } } } } },
+    {
+      $project: {
+        _id: 0,
+        roomsAvailable: roomsAvailable(stay),
+        roomTypes: { $map: { input: roomTypesExpression(), as: "offered", in: { $mergeObjects: ["$$offered", { roomsAvailable: roomsAvailable(stay, "$$offered.id") }] } } },
+      },
+    },
   ]);
   if (!availability) return res.status(404).json({ message: "Hotel not found." });
   return res.json(availability);
@@ -127,7 +149,8 @@ export const paymentIntent = async (req: Request, res: Response) => {
   if (typeof roomTypeId !== "string" || !/^[a-z0-9-]{1,60}$/.test(roomTypeId)) return res.status(400).json({ message: "Choose a valid room type." });
   const hotel = await Hotel.findOne({
     _id: hotelId,
-    status: "approved", isPaused: { $ne: true },
+    status: "approved",
+    isPaused: { $ne: true },
     $expr: { $gt: [roomsAvailable(stay, roomTypeId, Number(req.body.adultCount) || 1, Number(req.body.childCount) || 0), 0] },
   });
   if (!hotel) return res.status(409).json({ message: soldOut });
@@ -146,11 +169,13 @@ export const paymentIntent = async (req: Request, res: Response) => {
     checkOut,
     bookingId: new Types.ObjectId().toHexString(),
     nightlyRate: selected.pricePerNight,
-    roomTypeId, roomTypeName: selected.name,
+    roomTypeId,
+    roomTypeName: selected.name,
     amount,
   };
   const response: PaymentIntentResponse = {
-    roomTypeId, roomTypeName: selected.name,
+    roomTypeId,
+    roomTypeName: selected.name,
     paymentIntentId: quote.bookingId,
     clientSecret: jwt.sign(quote, mockPaymentKey(), { expiresIn: "15m", algorithm: "HS256" }),
     totalCost: amount / 100,
@@ -206,18 +231,26 @@ export const createBooking = async (req: Request, res: Response) => {
     checkOut: stay.checkOut,
     totalCount,
     status: "pending" as const,
-    roomTypeId, roomTypeName: quote.roomTypeName || "Standard room", nightlyRate: quote.nightlyRate,
-    createdAt: new Date(), expiresAt: new Date(Math.min(Date.now() + 86400000, stay.checkIn.getTime() + 86400000)),
+    roomTypeId,
+    roomTypeName: quote.roomTypeName || "Standard room",
+    nightlyRate: quote.nightlyRate,
+    createdAt: new Date(),
+    expiresAt: new Date(Math.min(Date.now() + 86400000, stay.checkIn.getTime() + 86400000)),
     payment: { amount: quote.amount, currency: "USD" as const, status: "paid" as const },
   };
 
   // Inventory and the simulated payment are committed in the same single-document write.
-  const updated = await Hotel.findOneAndUpdate({
-    _id: hotelId,
-    status: "approved", isPaused: { $ne: true },
-    "bookings._id": { $ne: bookingId.toHexString() },
-    $expr: { $and: [{ $gt: [roomsAvailable(stay, roomTypeId, adultCount, childCount), 0] }, { $eq: [roomRateExpression(roomTypeId), quote.nightlyRate] }] },
-  }, { $push: { bookings: booking } }, { returnDocument: "after", projection: { bookings: { $elemMatch: { _id: bookingId } } } });
+  const updated = await Hotel.findOneAndUpdate(
+    {
+      _id: hotelId,
+      status: "approved",
+      isPaused: { $ne: true },
+      "bookings._id": { $ne: bookingId.toHexString() },
+      $expr: { $and: [{ $gt: [roomsAvailable(stay, roomTypeId, adultCount, childCount), 0] }, { $eq: [roomRateExpression(roomTypeId), quote.nightlyRate] }] },
+    },
+    { $push: { bookings: booking } },
+    { returnDocument: "after", projection: { bookings: { $elemMatch: { _id: bookingId } } } },
+  );
 
   if (updated) return res.status(201).json(updated.bookings[0]);
 

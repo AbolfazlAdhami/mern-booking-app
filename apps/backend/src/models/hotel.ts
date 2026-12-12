@@ -1,11 +1,14 @@
 import mongoose from "mongoose";
 import { BookingType, HotelType, MockPayment } from "@mern-booking/shared";
 
-const paymentSchema = new mongoose.Schema<MockPayment>({
-  amount: { type: Number, required: true },
-  currency: { type: String, enum: ["USD"], required: true },
-  status: { type: String, enum: ["paid", "refunded"], required: true },
-}, { _id: false });
+const paymentSchema = new mongoose.Schema<MockPayment>(
+  {
+    amount: { type: Number, required: true },
+    currency: { type: String, enum: ["USD"], required: true },
+    status: { type: String, enum: ["paid", "refunded"], required: true },
+  },
+  { _id: false },
+);
 
 const bookingSchema = new mongoose.Schema<BookingType>({
   userId: { type: String, required: true },
@@ -20,8 +23,12 @@ const bookingSchema = new mongoose.Schema<BookingType>({
   status: { type: String, enum: ["pending", "approved", "rejected", "cancelled", "expired"], default: "pending", required: true },
   payment: paymentSchema,
   rejectionReason: { type: String },
-  roomTypeId: String, roomTypeName: String, nightlyRate: Number,
-  createdAt: Date, expiresAt: Date, expiredAt: Date,
+  roomTypeId: String,
+  roomTypeName: String,
+  nightlyRate: Number,
+  createdAt: Date,
+  expiresAt: Date,
+  expiredAt: Date,
 });
 
 const hotelSchema = new mongoose.Schema<HotelType>({

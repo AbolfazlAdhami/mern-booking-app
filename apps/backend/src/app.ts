@@ -49,11 +49,29 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 app.get("/api/health", (_req, res) => res.status(mongoose.connection.readyState === 1 ? 200 : 503).json({ status: mongoose.connection.readyState === 1 ? "ok" : "unavailable" }));
 app.use("/api", apiRouter);
-app.get([
-  "/search", "/details/:hotelId", "/details/:hotelId/booking",
-  "/my-bookings/:hotelId/:bookingId", "/host-bookings", "/my-bookings", "/my-hotels", "/my-hotels/new", "/my-hotels/:hotelId/edit", "/my-hotels/:hotelId/inventory",
-  "/favorites", "/account", "/forgot-password", "/reset-password", "/sign-in", "/register", "/admin", "/admin/hotels/:hotelId",
-], (_req, res) => res.sendFile(path.join(frontendDirectory, "index.html")));
+app.get(
+  [
+    "/search",
+    "/details/:hotelId",
+    "/details/:hotelId/booking",
+    "/my-bookings/:hotelId/:bookingId",
+    "/host-bookings",
+    "/my-bookings",
+    "/my-hotels",
+    "/my-hotels/new",
+    "/my-hotels/:hotelId/edit",
+    "/my-hotels/:hotelId/inventory",
+    "/favorites",
+    "/account",
+    "/forgot-password",
+    "/reset-password",
+    "/sign-in",
+    "/register",
+    "/admin",
+    "/admin/hotels/:hotelId",
+  ],
+  (_req, res) => res.sendFile(path.join(frontendDirectory, "index.html")),
+);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
