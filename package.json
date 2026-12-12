@@ -23,7 +23,9 @@
     "db:logs": "docker compose logs -f mongo",
     "db:reset": "docker compose down -v && docker compose up -d mongo",
     "predb:seed": "npm run build -w @mern-booking/shared",
-    "db:seed": "npm run seed -w @mern-booking/backend"
+    "db:seed": "npm run seed -w @mern-booking/backend",
+    "predb:seed:production": "node deploy/init.mjs && docker compose --env-file .env.production -f compose.production.yml build app",
+    "db:seed:production": "docker compose --env-file .env.production -f compose.production.yml --profile seed run --rm seed"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

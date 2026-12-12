@@ -50,6 +50,7 @@ function stageImages() {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production") throw new Error("Use seed-production.js for an insert-only production demo seed.");
   const users = readJson<SeedUser[]>("test-users.json");
   const hotels = readJson<SeedHotel[]>("test-hotels.json");
 

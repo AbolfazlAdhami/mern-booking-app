@@ -333,6 +333,12 @@ admin filters/reviews and health checks.
 
 ## Docker deployment
 
+For a populated Docker demo, export a private `SEED_DEMO_PASSWORD` and run
+`npm run db:seed:production`. Its preseed step prepares configuration and builds
+the image. It adds demo hotels, photos and accounts without overwriting existing
+data. See [optional demo data](deploy/README.md#optional-demo-data) for login and
+server instructions. Use this command instead of the development seed in production.
+
 See [deploy/README.md](deploy/README.md) for private secret setup, building,
 health checks, administrator creation, persistent storage, HTTPS with Caddy,
 and backup guidance. Production does not automatically install demo accounts.

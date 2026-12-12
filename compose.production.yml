@@ -20,7 +20,7 @@ services:
     build: .
     restart: unless-stopped
     init: true
-    environment:
+    environment: &app-environment
       NODE_ENV: production
       PORT: 8000
       TRUST_PROXY: "1"
@@ -47,6 +47,25 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8000"
+  seed:
+    image: ${APP_IMAGE:-mern-booking-app:latest}
+    profiles: [seed]
+    init: true
+    restart: "no"
+    command: [node, apps/backend/dist/scripts/seed-production.js]
+    environment:
+      <<: *app-environment
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    secrets:
+      - mongo_password
+      - jwt_secret
+      - smtp_password
+    volumes:
+      - ./data:/app/data:ro
+      - production-uploads:/app/apps/backend/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped

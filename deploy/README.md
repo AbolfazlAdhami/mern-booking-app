@@ -26,6 +26,40 @@ The local application is bound to loopback. MongoDB has no published port.
 Production cookies require HTTPS; use the HTTPS setup below for a public site.
 No demo users or hotel fixtures are installed automatically.
 
+## Optional demo data
+
+To populate a production-mode demo deployment, run the following from the project
+root in Bash. Choose a private password (12+ characters, at most 72 UTF-8 bytes):
+
+```bash
+read -rsp 'Demo account password: ' SEED_DEMO_PASSWORD; echo
+export SEED_DEMO_PASSWORD
+npm run db:seed:production
+unset SEED_DEMO_PASSWORD
+docker compose --env-file .env.production -f compose.production.yml up -d app
+```
+
+The npm `predb:seed:production` step prepares missing deployment configuration and
+builds the image before the seed runs. Docker must be running. The seed container
+mounts `data` read-only and writes photos to the persistent uploads volume; demo
+fixtures remain outside the application image. The same Compose seed command can
+be run directly after building if npm is unavailable on the server:
+
+```sh
+docker compose --env-file .env.production -f compose.production.yml --profile seed run --rm seed
+```
+
+This adds approved demo hotels with Standard and Suite inventory, property photos,
+and accounts: `demo@booking.dev` (administrator/host), `sara@booking.dev` (guest),
+and the other fixture hosts. Newly created accounts use your supplied password.
+Listings are marked `[Demo property]`; no fake bookings are added. This is sample
+content for a demo site, not verified real accommodation.
+
+Rerunning skips existing records, preserving passwords, roles, profile edits,
+bookings, listing decisions, inventory and existing image files. Supplying a new
+seed password does not change existing accounts. The regular development seed
+is blocked in production because it overwrites fixture records.
+
 For an automated deployment check using a separate, disposable database and
 uploads volume:
 
