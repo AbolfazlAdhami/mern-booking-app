@@ -1,6 +1,44 @@
-# mern-booking-app
+# MernBooking
 
-MERN booking application organized as an npm workspaces monorepo.
+A hotel booking app for guests, hosts, and administrators. Guests can search live
+room availability, save hotels, and request a stay with a simulated payment.
+Hosts manage listings, rooms, rates, blocked dates, photos, and reservation
+decisions. Administrators review listings and reservations. Payments are mock
+payments; no real charge is made.
+
+## Screenshots
+
+| Discover hotels | Sign in |
+| --- | --- |
+| ![Hotel search and destinations](images/3.png) | ![Member sign-in page](images/2.png) |
+
+![Upcoming and past bookings with status filters](images/1.png)
+
+These are desktop screenshots. The interface also adapts to smaller screens.
+
+## Try it with Docker
+
+From the repository root, with Docker running:
+
+```bash
+node deploy/init.mjs
+docker compose --env-file .env.production -f compose.production.yml up -d --build
+```
+
+Open [http://localhost:8080](http://localhost:8080). The database starts empty.
+To add eight clearly marked demo properties, photos, room types, and four demo
+accounts, follow [the optional production demo seed steps](deploy/README.md#optional-demo-data).
+The seed asks you to provide a private password and preserves existing records
+when rerun. Docker volumes hold the database and uploaded photos between normal
+restarts. For a public server and HTTPS, use the [deployment guide](deploy/README.md).
+
+## Product guide
+
+See [guest, host, and administrator workflows](docs/PRODUCT_GUIDE.md) for what
+each role can do and the booking rules. The frontend workspace has its own
+[development guide](apps/frontend/README.md).
+
+MernBooking is organized as an npm workspaces monorepo.
 
 ## Structure
 
@@ -12,6 +50,9 @@ MERN booking application organized as an npm workspaces monorepo.
 ├── packages/
 │   └── shared/      # @mern-booking/shared: types, validation, search utils
 ├── data/            # seed data
+├── images/          # app screenshots for documentation
+├── deploy/          # Docker and server deployment guide
+├── docs/            # product and technical review notes
 └── package.json     # workspace root
 ```
 
