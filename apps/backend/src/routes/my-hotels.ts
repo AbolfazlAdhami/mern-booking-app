@@ -15,19 +15,21 @@ router.post("/", verifyToken, hotelMediaUpload, validateImageSizes, normalizeHot
 
 router.get("/", verifyToken, getHotelList);
 
-router.get("/bookings", verifyToken, [
-  query("status").optional().isString().bail().isIn(["pending", "approved", "rejected", "cancelled", "expired"]),
-  query("hotelId").optional().isString().bail().isMongoId(), validateRequest,
-], getHostBookings);
+router.get(
+  "/bookings",
+  verifyToken,
+  [query("status").optional().isString().bail().isIn(["pending", "approved", "rejected", "cancelled", "expired"]), query("hotelId").optional().isString().bail().isMongoId(), validateRequest],
+  getHostBookings,
+);
 
-router.patch("/:hotelId/bookings/:bookingId/approve", verifyToken, [
-  param("hotelId").isMongoId(), param("bookingId").isMongoId(), validateRequest,
-], approveHostBooking);
+router.patch("/:hotelId/bookings/:bookingId/approve", verifyToken, [param("hotelId").isMongoId(), param("bookingId").isMongoId(), validateRequest], approveHostBooking);
 
-router.patch("/:hotelId/bookings/:bookingId/reject", verifyToken, [
-  param("hotelId").isMongoId(), param("bookingId").isMongoId(),
-  body("reason").optional().isString().bail().trim().isLength({ max: 500 }), validateRequest,
-], rejectHostBooking);
+router.patch(
+  "/:hotelId/bookings/:bookingId/reject",
+  verifyToken,
+  [param("hotelId").isMongoId(), param("bookingId").isMongoId(), body("reason").optional().isString().bail().trim().isLength({ max: 500 }), validateRequest],
+  rejectHostBooking,
+);
 
 router.patch("/:hotelId/resubmit", verifyToken, [param("hotelId").isMongoId(), validateRequest], resubmitHotel);
 

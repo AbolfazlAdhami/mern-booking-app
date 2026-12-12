@@ -2,14 +2,7 @@ import express from "express";
 import { param } from "express-validator";
 import { verifyToken } from "../middleware/auth";
 import { bookingValidation } from "@mern-booking/shared";
-import {
-  getAllHotels,
-  searchHotels,
-  getHotelById,
-  getHotelAvailability,
-  createBooking,
-  paymentIntent,
-} from "../controller/hotel.controller";
+import { getAllHotels, searchHotels, getHotelById, getHotelAvailability, createBooking, paymentIntent } from "../controller/hotel.controller";
 
 const router = express.Router();
 

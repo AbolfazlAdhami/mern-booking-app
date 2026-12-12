@@ -25,11 +25,7 @@ const listValidation = [query("q").optional().isString().bail().trim().isLength(
 // ---------- Users ----------
 router.get("/users", [query("role").optional().isIn(["user", "admin"]), ...listValidation, validateRequest], getAllUsers);
 
-router.patch(
-  "/users/:id/role",
-  [param("id").isMongoId(), body("role").isIn(["user", "admin"]), validateRequest],
-  updateUserRole,
-);
+router.patch("/users/:id/role", [param("id").isMongoId(), body("role").isIn(["user", "admin"]), validateRequest], updateUserRole);
 
 router.delete("/users/:id", [param("id").isMongoId(), validateRequest], deleteUser);
 
@@ -48,11 +44,7 @@ router.patch(
 // ---------- Bookings ----------
 router.get("/bookings", [query("status").optional().isIn(["pending", "approved", "rejected", "cancelled", "expired"]), ...listValidation, validateRequest], getAdminBookings);
 
-router.patch(
-  "/bookings/:hotelId/:bookingId/approve",
-  [param("hotelId").isMongoId(), param("bookingId").isMongoId(), validateRequest],
-  approveBooking,
-);
+router.patch("/bookings/:hotelId/:bookingId/approve", [param("hotelId").isMongoId(), param("bookingId").isMongoId(), validateRequest], approveBooking);
 
 router.patch(
   "/bookings/:hotelId/:bookingId/reject",

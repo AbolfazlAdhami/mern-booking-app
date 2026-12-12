@@ -9,9 +9,9 @@ import adminRoutes from "./admin";
 
 export const router = express.Router();
 
-router.use("/auth", authRoutes);
-router.use("/users", userRoutes);
-router.use("/hotels", hotelsRoutes);
-router.use("/my-hotels", myHotelsRoutes);
-router.use("/my-bookings", bookingRoutes);
 router.use("/admin", adminRoutes);
+router.use("/auth", authRoutes);
+router.use("/hotels", hotelsRoutes);
+router.use("/my-bookings", bookingRoutes);
+router.use("/my-hotels", myHotelsRoutes);
+router.use("/users", userRoutes);
